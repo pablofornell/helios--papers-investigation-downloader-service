@@ -1,0 +1,311 @@
+{
+ "note": "The output of crates/pids-server/src/sources/bibtex.rs for these papers, alone and all of them twice in one answer.",
+ "papers": [
+  {
+   "source": "arxiv",
+   "arxiv_id": "2611.01893",
+   "title": "The H$\\alpha$ Line of Quiet Dwarf Stars as a Clock and a Thermometer",
+   "authors": [
+    "Inés Carrasco",
+    "Jun Watanabe"
+   ],
+   "year": 2026,
+   "primary_category": "astro-ph.SR",
+   "doi": "10.1000/example.2026.118",
+   "journal_ref": "Astron. J. 172, 118 (2026) & more_",
+   "page_url": "https://arxiv.org/abs/2611.01893v1",
+   "pdf_url": "https://arxiv.org/pdf/2611.01893v1"
+  },
+  {
+   "source": "arxiv",
+   "arxiv_id": "1706.03762",
+   "title": "Attention Is All You Need",
+   "authors": [
+    "Ashish Vaswani",
+    "Noam Shazeer"
+   ],
+   "year": 2017,
+   "primary_category": "cs.CL",
+   "doi": null,
+   "journal_ref": null,
+   "page_url": "https://arxiv.org/abs/1706.03762v1",
+   "pdf_url": "https://arxiv.org/pdf/1706.03762v1"
+  },
+  {
+   "source": "arxiv",
+   "arxiv_id": "cond-mat/0011267",
+   "title": "Sandpiles on Trees",
+   "authors": [
+    "Anders Lund"
+   ],
+   "year": 2000,
+   "primary_category": null,
+   "doi": null,
+   "journal_ref": null,
+   "page_url": null,
+   "pdf_url": "https://arxiv.org/pdf/cond-mat/0011267v1"
+  },
+  {
+   "source": "web",
+   "arxiv_id": null,
+   "title": "50% of $x^2$ {sets}",
+   "authors": [
+    "Ada Lovelace",
+    "The ATLAS Collaboration",
+    "Smith and Sons"
+   ],
+   "year": 1843,
+   "primary_category": null,
+   "doi": null,
+   "journal_ref": null,
+   "page_url": "https://example.org/page",
+   "pdf_url": "https://example.org/a_b%20c.pdf?x={1}"
+  },
+  {
+   "source": "web",
+   "arxiv_id": null,
+   "title": "A } bad { title }",
+   "authors": [
+    "Laurens van der Maaten"
+   ],
+   "year": 2008,
+   "primary_category": null,
+   "doi": "10.1/{x}\\y",
+   "journal_ref": null,
+   "page_url": "https://example.org/page",
+   "pdf_url": "https://example.org/a.pdf"
+  },
+  {
+   "source": "web",
+   "arxiv_id": null,
+   "title": "An open $x{2$ formula & C#_~^\\ 5$",
+   "authors": [
+    "van der Maaten, Laurens"
+   ],
+   "year": 2008,
+   "primary_category": null,
+   "doi": null,
+   "journal_ref": null,
+   "page_url": "https://example.org/page",
+   "pdf_url": "https://example.org/a.pdf"
+  },
+  {
+   "source": "web",
+   "arxiv_id": null,
+   "title": "Costs $5 and $7, or $$",
+   "authors": [
+    "John Smith Jr."
+   ],
+   "year": 1999,
+   "primary_category": null,
+   "doi": null,
+   "journal_ref": null,
+   "page_url": "https://example.org/page",
+   "pdf_url": "https://example.org/a.pdf"
+  },
+  {
+   "source": "web",
+   "arxiv_id": null,
+   "title": "On $\\{$ broken $\\alpha\\$ math",
+   "authors": [
+    "Ana de la Cruz III"
+   ],
+   "year": 2020,
+   "primary_category": null,
+   "doi": null,
+   "journal_ref": null,
+   "page_url": "https://example.org/page",
+   "pdf_url": "https://example.org/a.pdf"
+  },
+  {
+   "source": "web",
+   "arxiv_id": null,
+   "title": "With an Eye from Above: is it by Design?",
+   "authors": [
+    "Jörg Müller-Straße"
+   ],
+   "year": 2020,
+   "primary_category": null,
+   "doi": null,
+   "journal_ref": null,
+   "page_url": "https://example.org/page",
+   "pdf_url": "https://example.org/a.pdf"
+  },
+  {
+   "source": "web",
+   "arxiv_id": null,
+   "title": "Towards and Beyond",
+   "authors": [
+    "Łukasz Øre"
+   ],
+   "year": null,
+   "primary_category": null,
+   "doi": null,
+   "journal_ref": null,
+   "page_url": "https://example.org/page",
+   "pdf_url": "https://example.org/a.pdf"
+  },
+  {
+   "source": "web",
+   "arxiv_id": null,
+   "title": "李 in the Ångström Range",
+   "authors": [
+    "李 明"
+   ],
+   "year": 2020,
+   "primary_category": null,
+   "doi": null,
+   "journal_ref": null,
+   "page_url": "https://example.org/page",
+   "pdf_url": "https://example.org/a.pdf"
+  },
+  {
+   "source": "web",
+   "arxiv_id": null,
+   "title": "",
+   "authors": [],
+   "year": null,
+   "primary_category": null,
+   "doi": null,
+   "journal_ref": null,
+   "page_url": "https://example.org/page",
+   "pdf_url": "https://example.org/a.pdf"
+  },
+  {
+   "source": "web",
+   "arxiv_id": null,
+   "title": "李",
+   "authors": [],
+   "year": null,
+   "primary_category": null,
+   "doi": null,
+   "journal_ref": null,
+   "page_url": "https://example.org/page",
+   "pdf_url": "https://example.org/a.pdf"
+  },
+  {
+   "source": "web",
+   "arxiv_id": null,
+   "title": "Ünïcode Þing",
+   "authors": [
+    "Erdős, Pál",
+    "Deep Learning GROUP",
+    "Sand And Sea"
+   ],
+   "year": 2020,
+   "primary_category": null,
+   "doi": null,
+   "journal_ref": null,
+   "page_url": "https://example.org/page",
+   "pdf_url": "https://example.org/a.pdf"
+  },
+  {
+   "source": "web",
+   "arxiv_id": null,
+   "title": "Ωmega ế ① x² Two",
+   "authors": [
+    "Nguyễn Thế"
+   ],
+   "year": 2020,
+   "primary_category": null,
+   "doi": null,
+   "journal_ref": null,
+   "page_url": "https://example.org/page",
+   "pdf_url": "https://example.org/a.pdf"
+  },
+  {
+   "source": "web",
+   "arxiv_id": null,
+   "title": "The-A of_to 3D",
+   "authors": [
+    "Guido 't Hooft"
+   ],
+   "year": 2020,
+   "primary_category": null,
+   "doi": null,
+   "journal_ref": null,
+   "page_url": "https://example.org/page",
+   "pdf_url": "https://example.org/a.pdf"
+  },
+  {
+   "source": "web",
+   "arxiv_id": null,
+   "title": "Limits",
+   "authors": [
+    "Planck Consortium",
+    "Plato"
+   ],
+   "year": 2020,
+   "primary_category": null,
+   "doi": null,
+   "journal_ref": null,
+   "page_url": "https://example.org/page",
+   "pdf_url": "https://example.org/a.pdf"
+  },
+  {
+   "source": "web",
+   "arxiv_id": null,
+   "title": "Dots",
+   "authors": [
+    "Martin Luther King, Jr."
+   ],
+   "year": 1963,
+   "primary_category": null,
+   "doi": null,
+   "journal_ref": null,
+   "page_url": "https://example.org/page",
+   "pdf_url": "https://example.org/a.pdf"
+  },
+  {
+   "source": "web",
+   "arxiv_id": null,
+   "title": "Dots",
+   "authors": [
+    "Jr."
+   ],
+   "year": 1963,
+   "primary_category": null,
+   "doi": null,
+   "journal_ref": null,
+   "page_url": "https://example.org/page",
+   "pdf_url": "https://example.org/a.pdf"
+  },
+  {
+   "source": "web",
+   "arxiv_id": null,
+   "title": "Dots",
+   "authors": [
+    "  J.  R.   von  Neumann  Sr. "
+   ],
+   "year": 1945,
+   "primary_category": null,
+   "doi": null,
+   "journal_ref": null,
+   "page_url": "https://example.org/page",
+   "pdf_url": "https://example.org/a.pdf"
+  }
+ ],
+ "alone": [
+  "@misc{carrasco2026h,\n  title = {{The H$\\alpha$ Line of Quiet Dwarf Stars as a Clock and a Thermometer}},\n  author = {Inés Carrasco and Jun Watanabe},\n  year = {2026},\n  eprint = {2611.01893},\n  archiveprefix = {arXiv},\n  primaryclass = {astro-ph.SR},\n  doi = {10.1000/example.2026.118},\n  note = {Astron. J. 172, 118 (2026) \\& more\\_},\n  url = {https://arxiv.org/abs/2611.01893v1},\n}\n",
+  "@misc{vaswani2017attention,\n  title = {{Attention Is All You Need}},\n  author = {Ashish Vaswani and Noam Shazeer},\n  year = {2017},\n  eprint = {1706.03762},\n  archiveprefix = {arXiv},\n  primaryclass = {cs.CL},\n  url = {https://arxiv.org/abs/1706.03762v1},\n}\n",
+  "@misc{lund2000sandpiles,\n  title = {{Sandpiles on Trees}},\n  author = {Anders Lund},\n  year = {2000},\n  eprint = {cond-mat/0011267},\n  archiveprefix = {arXiv},\n  url = {https://arxiv.org/pdf/cond-mat/0011267v1},\n}\n",
+  "@misc{lovelace184350,\n  title = {{50\\% of $x^2$ \\textbraceleft{}sets\\textbraceright{}}},\n  author = {Ada Lovelace and {The ATLAS Collaboration} and {Smith and Sons}},\n  year = {1843},\n  url = {https://example.org/a_b%20c.pdf?x=%7B1%7D},\n}\n",
+  "@misc{vandermaaten2008bad,\n  title = {{A \\textbraceright{} bad \\textbraceleft{} title \\textbraceright{}}},\n  author = {Laurens van der Maaten},\n  year = {2008},\n  doi = {10.1/%7Bx%7D%5Cy},\n  url = {https://example.org/a.pdf},\n}\n",
+  "@misc{vandermaaten2008open,\n  title = {{An open \\$x\\textbraceleft{}2\\$ formula \\& C\\#\\_\\textasciitilde{}\\textasciicircum{}\\textbackslash{} 5\\$}},\n  author = {van der Maaten, Laurens},\n  year = {2008},\n  url = {https://example.org/a.pdf},\n}\n",
+  "@misc{smith1999costs,\n  title = {{Costs \\$5 and \\$7, or \\$\\$}},\n  author = {John Smith Jr.},\n  year = {1999},\n  url = {https://example.org/a.pdf},\n}\n",
+  "@misc{delacruz2020broken,\n  title = {{On \\$\\textbackslash{}\\textbraceleft{}\\$ broken \\$\\textbackslash{}alpha\\textbackslash{}\\$ math}},\n  author = {Ana de la Cruz III},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n",
+  "@misc{mullerstrasse2020with,\n  title = {{With an Eye from Above: is it by Design?}},\n  author = {Jörg Müller-Straße},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n",
+  "@misc{oretowards,\n  title = {{Towards and Beyond}},\n  author = {Łukasz Øre},\n  url = {https://example.org/a.pdf},\n}\n",
+  "@misc{2020angstrom,\n  title = {{李 in the Ångström Range}},\n  author = {李 明},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n",
+  "@misc{paper,\n  title = {{}},\n  url = {https://example.org/a.pdf},\n}\n",
+  "@misc{paper,\n  title = {{李}},\n  url = {https://example.org/a.pdf},\n}\n",
+  "@misc{erdos2020unicode,\n  title = {{Ünïcode Þing}},\n  author = {Erdős, Pál and {Deep Learning GROUP} and {Sand And Sea}},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n",
+  "@misc{th2020mega,\n  title = {{Ωmega ế ① x² Two}},\n  author = {Nguyễn Thế},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n",
+  "@misc{thooft20203d,\n  title = {{The-A of\\_to 3D}},\n  author = {Guido 't Hooft},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n",
+  "@misc{planckconsortium2020limits,\n  title = {{Limits}},\n  author = {{Planck Consortium} and Plato},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n",
+  "@misc{martinlutherking1963dots,\n  title = {{Dots}},\n  author = {Martin Luther King, Jr.},\n  year = {1963},\n  url = {https://example.org/a.pdf},\n}\n",
+  "@misc{jr1963dots,\n  title = {{Dots}},\n  author = {Jr.},\n  year = {1963},\n  url = {https://example.org/a.pdf},\n}\n",
+  "@misc{vonneumann1945dots,\n  title = {{Dots}},\n  author = {  J.  R.   von  Neumann  Sr. },\n  year = {1945},\n  url = {https://example.org/a.pdf},\n}\n"
+ ],
+ "twice": "@misc{carrasco2026h,\n  title = {{The H$\\alpha$ Line of Quiet Dwarf Stars as a Clock and a Thermometer}},\n  author = {Inés Carrasco and Jun Watanabe},\n  year = {2026},\n  eprint = {2611.01893},\n  archiveprefix = {arXiv},\n  primaryclass = {astro-ph.SR},\n  doi = {10.1000/example.2026.118},\n  note = {Astron. J. 172, 118 (2026) \\& more\\_},\n  url = {https://arxiv.org/abs/2611.01893v1},\n}\n\n@misc{vaswani2017attention,\n  title = {{Attention Is All You Need}},\n  author = {Ashish Vaswani and Noam Shazeer},\n  year = {2017},\n  eprint = {1706.03762},\n  archiveprefix = {arXiv},\n  primaryclass = {cs.CL},\n  url = {https://arxiv.org/abs/1706.03762v1},\n}\n\n@misc{lund2000sandpiles,\n  title = {{Sandpiles on Trees}},\n  author = {Anders Lund},\n  year = {2000},\n  eprint = {cond-mat/0011267},\n  archiveprefix = {arXiv},\n  url = {https://arxiv.org/pdf/cond-mat/0011267v1},\n}\n\n@misc{lovelace184350,\n  title = {{50\\% of $x^2$ \\textbraceleft{}sets\\textbraceright{}}},\n  author = {Ada Lovelace and {The ATLAS Collaboration} and {Smith and Sons}},\n  year = {1843},\n  url = {https://example.org/a_b%20c.pdf?x=%7B1%7D},\n}\n\n@misc{vandermaaten2008bad,\n  title = {{A \\textbraceright{} bad \\textbraceleft{} title \\textbraceright{}}},\n  author = {Laurens van der Maaten},\n  year = {2008},\n  doi = {10.1/%7Bx%7D%5Cy},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{vandermaaten2008open,\n  title = {{An open \\$x\\textbraceleft{}2\\$ formula \\& C\\#\\_\\textasciitilde{}\\textasciicircum{}\\textbackslash{} 5\\$}},\n  author = {van der Maaten, Laurens},\n  year = {2008},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{smith1999costs,\n  title = {{Costs \\$5 and \\$7, or \\$\\$}},\n  author = {John Smith Jr.},\n  year = {1999},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{delacruz2020broken,\n  title = {{On \\$\\textbackslash{}\\textbraceleft{}\\$ broken \\$\\textbackslash{}alpha\\textbackslash{}\\$ math}},\n  author = {Ana de la Cruz III},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{mullerstrasse2020with,\n  title = {{With an Eye from Above: is it by Design?}},\n  author = {Jörg Müller-Straße},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{oretowards,\n  title = {{Towards and Beyond}},\n  author = {Łukasz Øre},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{2020angstrom,\n  title = {{李 in the Ångström Range}},\n  author = {李 明},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{paper,\n  title = {{}},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{paper-2,\n  title = {{李}},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{erdos2020unicode,\n  title = {{Ünïcode Þing}},\n  author = {Erdős, Pál and {Deep Learning GROUP} and {Sand And Sea}},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{th2020mega,\n  title = {{Ωmega ế ① x² Two}},\n  author = {Nguyễn Thế},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{thooft20203d,\n  title = {{The-A of\\_to 3D}},\n  author = {Guido 't Hooft},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{planckconsortium2020limits,\n  title = {{Limits}},\n  author = {{Planck Consortium} and Plato},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{martinlutherking1963dots,\n  title = {{Dots}},\n  author = {Martin Luther King, Jr.},\n  year = {1963},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{jr1963dots,\n  title = {{Dots}},\n  author = {Jr.},\n  year = {1963},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{vonneumann1945dots,\n  title = {{Dots}},\n  author = {  J.  R.   von  Neumann  Sr. },\n  year = {1945},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{carrasco2026h-2,\n  title = {{The H$\\alpha$ Line of Quiet Dwarf Stars as a Clock and a Thermometer}},\n  author = {Inés Carrasco and Jun Watanabe},\n  year = {2026},\n  eprint = {2611.01893},\n  archiveprefix = {arXiv},\n  primaryclass = {astro-ph.SR},\n  doi = {10.1000/example.2026.118},\n  note = {Astron. J. 172, 118 (2026) \\& more\\_},\n  url = {https://arxiv.org/abs/2611.01893v1},\n}\n\n@misc{vaswani2017attention-2,\n  title = {{Attention Is All You Need}},\n  author = {Ashish Vaswani and Noam Shazeer},\n  year = {2017},\n  eprint = {1706.03762},\n  archiveprefix = {arXiv},\n  primaryclass = {cs.CL},\n  url = {https://arxiv.org/abs/1706.03762v1},\n}\n\n@misc{lund2000sandpiles-2,\n  title = {{Sandpiles on Trees}},\n  author = {Anders Lund},\n  year = {2000},\n  eprint = {cond-mat/0011267},\n  archiveprefix = {arXiv},\n  url = {https://arxiv.org/pdf/cond-mat/0011267v1},\n}\n\n@misc{lovelace184350-2,\n  title = {{50\\% of $x^2$ \\textbraceleft{}sets\\textbraceright{}}},\n  author = {Ada Lovelace and {The ATLAS Collaboration} and {Smith and Sons}},\n  year = {1843},\n  url = {https://example.org/a_b%20c.pdf?x=%7B1%7D},\n}\n\n@misc{vandermaaten2008bad-2,\n  title = {{A \\textbraceright{} bad \\textbraceleft{} title \\textbraceright{}}},\n  author = {Laurens van der Maaten},\n  year = {2008},\n  doi = {10.1/%7Bx%7D%5Cy},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{vandermaaten2008open-2,\n  title = {{An open \\$x\\textbraceleft{}2\\$ formula \\& C\\#\\_\\textasciitilde{}\\textasciicircum{}\\textbackslash{} 5\\$}},\n  author = {van der Maaten, Laurens},\n  year = {2008},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{smith1999costs-2,\n  title = {{Costs \\$5 and \\$7, or \\$\\$}},\n  author = {John Smith Jr.},\n  year = {1999},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{delacruz2020broken-2,\n  title = {{On \\$\\textbackslash{}\\textbraceleft{}\\$ broken \\$\\textbackslash{}alpha\\textbackslash{}\\$ math}},\n  author = {Ana de la Cruz III},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{mullerstrasse2020with-2,\n  title = {{With an Eye from Above: is it by Design?}},\n  author = {Jörg Müller-Straße},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{oretowards-2,\n  title = {{Towards and Beyond}},\n  author = {Łukasz Øre},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{2020angstrom-2,\n  title = {{李 in the Ångström Range}},\n  author = {李 明},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{paper-3,\n  title = {{}},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{paper-4,\n  title = {{李}},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{erdos2020unicode-2,\n  title = {{Ünïcode Þing}},\n  author = {Erdős, Pál and {Deep Learning GROUP} and {Sand And Sea}},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{th2020mega-2,\n  title = {{Ωmega ế ① x² Two}},\n  author = {Nguyễn Thế},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{thooft20203d-2,\n  title = {{The-A of\\_to 3D}},\n  author = {Guido 't Hooft},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{planckconsortium2020limits-2,\n  title = {{Limits}},\n  author = {{Planck Consortium} and Plato},\n  year = {2020},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{martinlutherking1963dots-2,\n  title = {{Dots}},\n  author = {Martin Luther King, Jr.},\n  year = {1963},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{jr1963dots-2,\n  title = {{Dots}},\n  author = {Jr.},\n  year = {1963},\n  url = {https://example.org/a.pdf},\n}\n\n@misc{vonneumann1945dots-2,\n  title = {{Dots}},\n  author = {  J.  R.   von  Neumann  Sr. },\n  year = {1945},\n  url = {https://example.org/a.pdf},\n}\n"
+}

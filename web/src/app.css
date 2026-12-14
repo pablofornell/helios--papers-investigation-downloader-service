@@ -1,0 +1,666 @@
+@import 'tailwindcss';
+
+/* Fonts: self-hosted, only the subsets that papers need. The serif has Greek. */
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-ext-opsz-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Source Serif 4 Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-greek-opsz-normal.woff2') format('woff2-variations');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Instrument Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url('@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url('@fontsource-variable/instrument-sans/files/instrument-sans-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+}
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ---------------------------------------------------------------- tokens
+   The interface is ink on paper: it has no color of its own. Color comes from the papers (one hue for each
+   field, `--h`), from the sun (focus, waiting) and from states, which always have an icon and words too. */
+:root {
+  color-scheme: light;
+  --bg: #f6f7f8;
+  --sunk: #eceef0;
+  --surface: #ffffff;
+  --raised: #e9ebee;
+  --line: #dcdfe3;
+  --line-strong: #bcc2c8;
+  --control: #7b838b;
+  --ink: #15171a;
+  --ink-2: #41464c;
+  --ink-3: #5c636a;
+
+  /* The main button is white light: ink here, white in the dark. */
+  --act: #1a1d21;
+  --act-hover: #363b41;
+  --on-act: #ffffff;
+
+  --sun: #f6ae13;
+  --sun-strong: #b26a00;
+  --sun-ink: #7d4a00;
+  --sun-soft: #fdf3dc;
+  --sun-line: #ecd39a;
+
+  --ok: #17704a;
+  --ok-soft: #e5f4ec;
+  --ok-line: #b9ddc9;
+  --danger: #ae2a1c;
+  --danger-soft: #fdefec;
+  --danger-line: #efc3bb;
+  --info: #285a9c;
+  --info-soft: #eaf1fa;
+  --info-line: #c2d5ec;
+
+  /* Lightness and chroma for the hue of a field. */
+  --hue-solid: 0.61 0.15;
+  --hue-ink: 0.42 0.1;
+  --hue-soft: 0.945 0.032;
+  --hue-band: 0.87 0.085;
+
+  /* Absorption: dark lines on a band of color. */
+  --sig-band: 0.8 0.115;
+  --sig-line: 0.26 0.07;
+  --sig-band-none: #c9cdd2;
+  --sig-line-none: #33383e;
+
+  --shadow-pop: 0 2px 6px rgb(21 23 26 / 0.07), 0 18px 44px -12px rgb(21 23 26 / 0.26);
+  --scrim: rgb(21 23 26 / 0.4);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0d0e10;
+  --sunk: #08090a;
+  --surface: #15171a;
+  --raised: #202327;
+  --line: #272b2f;
+  --line-strong: #40464d;
+  --control: #727a83;
+  --ink: #eff0f2;
+  --ink-2: #bcc1c7;
+  --ink-3: #949ba3;
+
+  --act: #f1f2f4;
+  --act-hover: #ffffff;
+  --on-act: #111316;
+
+  --sun: #ffbe2e;
+  --sun-strong: #f2a51d;
+  --sun-ink: #ffcd66;
+  --sun-soft: #261d0b;
+  --sun-line: #544018;
+
+  --ok: #5ccb95;
+  --ok-soft: #0e251a;
+  --ok-line: #24523b;
+  --danger: #ff9283;
+  --danger-soft: #2b1512;
+  --danger-line: #5f2c25;
+  --info: #93bbef;
+  --info-soft: #121f30;
+  --info-line: #2c4667;
+
+  --hue-solid: 0.76 0.145;
+  --hue-ink: 0.85 0.085;
+  --hue-soft: 0.25 0.035;
+  --hue-band: 0.31 0.085;
+
+  /* Emission: bright lines on black. */
+  --sig-band: 0.215 0.052;
+  --sig-line: 0.83 0.155;
+  --sig-band-none: #1f2226;
+  --sig-line-none: #d9dde1;
+
+  --shadow-pop: 0 2px 6px rgb(0 0 0 / 0.5), 0 22px 50px -12px rgb(0 0 0 / 0.8);
+  --scrim: rgb(0 0 0 / 0.62);
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: var(--bg);
+  --color-sunk: var(--sunk);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-control: var(--control);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-act: var(--act);
+  --color-on-act: var(--on-act);
+  --color-sun: var(--sun);
+  --color-sun-strong: var(--sun-strong);
+  --color-sun-ink: var(--sun-ink);
+  --color-sun-soft: var(--sun-soft);
+  --color-sun-line: var(--sun-line);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-ok-line: var(--ok-line);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-line: var(--info-line);
+  --shadow-pop: var(--shadow-pop);
+}
+
+@theme {
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', 'Iowan Old Style', 'Palatino Linotype', 'STIX Two Math', 'Cambria Math', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.15rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.3rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.45rem;
+  --breakpoint-xs: 26rem;
+  --radius-ctl: 0.4375rem;
+  --radius-card: 0.625rem;
+}
+
+/* ------------------------------------------------------------------ base */
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    /* Letters at their exact places. Without it, Linux rounds each one and spaces between words get lost. */
+    text-rendering: geometricPrecision;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+    /* Keeps focused items out from under the bars. */
+    scroll-padding-block: 5rem 8rem;
+  }
+  html:has(.reader) {
+    scrollbar-gutter: auto;
+    overflow: hidden;
+  }
+  body {
+    min-width: 20rem;
+    min-height: 100dvh;
+    font-size: 0.9375rem;
+    line-height: 1.45rem;
+  }
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+  }
+  button,
+  [role='button'],
+  summary,
+  label:has(input) {
+    cursor: pointer;
+  }
+  button:disabled,
+  button[aria-disabled='true'],
+  label:has(input:disabled) {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus, var(--sun-strong));
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  h1:focus,
+  h2:focus,
+  h3:focus,
+  main:focus,
+  article:focus {
+    outline: none;
+  }
+  /* A link to one download marks it. */
+  article.marked {
+    outline: 2px solid var(--sun-strong);
+    outline-offset: 6px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--sun) 40%, transparent);
+  }
+  ::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
+  }
+  input[type='checkbox'] {
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    border: 1.5px solid var(--control);
+    border-radius: 0.25rem;
+    background: var(--surface);
+    appearance: none;
+  }
+  input[type='checkbox']:is(:checked, :indeterminate) {
+    border-color: var(--act);
+    background: var(--act);
+  }
+  input[type='checkbox']::before {
+    content: '';
+    width: 0.6875rem;
+    height: 0.6875rem;
+    background: var(--on-act);
+    clip-path: polygon(13% 46%, 2% 58%, 38% 92%, 98% 22%, 86% 11%, 37% 69%);
+    opacity: 0;
+  }
+  input[type='checkbox']:is(:checked, :indeterminate)::before {
+    opacity: 1;
+  }
+  input[type='checkbox']:indeterminate::before {
+    clip-path: inset(40% 8%);
+  }
+  input[type='checkbox']:disabled {
+    opacity: 0.4;
+  }
+  input[type='radio'] {
+    accent-color: var(--act);
+  }
+  @media (forced-colors: active) {
+    input[type='checkbox'] {
+      appearance: auto;
+    }
+  }
+}
+
+/* ------------------------------------------------------------ components */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.85rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-ctl);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.875rem;
+    line-height: 1.2rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      background-color 120ms,
+      border-color 120ms,
+      color 120ms;
+  }
+  .btn:focus-visible {
+    border-radius: var(--radius-ctl);
+  }
+  .btn:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--raised);
+  }
+  .btn:active:not(:disabled, [aria-disabled='true']) {
+    transform: translateY(0.5px);
+  }
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    opacity: 0.5;
+  }
+  .btn-sm {
+    min-height: 2rem;
+    padding: 0.2rem 0.65rem;
+    font-size: 0.8125rem;
+  }
+  .btn-lg {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.2rem;
+    font-size: 0.9375rem;
+  }
+  .btn-primary {
+    background: var(--act);
+    border-color: var(--act);
+    color: var(--on-act);
+  }
+  .btn-primary:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--act-hover);
+    border-color: var(--act-hover);
+  }
+  .btn-danger {
+    color: var(--danger);
+    border-color: var(--danger-line);
+  }
+  .btn-danger:hover:not(:disabled, [aria-disabled='true']) {
+    background: var(--danger-soft);
+  }
+  .btn-solid-danger {
+    background: #ae2a1c;
+    border-color: #ae2a1c;
+    color: #fff;
+  }
+  .btn-solid-danger:hover:not(:disabled, [aria-disabled='true']) {
+    background: #8f1f13;
+  }
+  .btn-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--ink-2);
+  }
+  .btn-icon {
+    width: 2.25rem;
+    padding: 0;
+    flex-shrink: 0;
+  }
+  .btn-icon.btn-sm {
+    width: 2rem;
+  }
+
+  .card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  .input {
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--control);
+    border-radius: var(--radius-ctl);
+    background: var(--surface);
+    color: var(--ink);
+    /* 16 px: a phone zooms in on a smaller field. */
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+  .input:focus-visible {
+    border-radius: var(--radius-ctl);
+    outline-offset: -1px;
+  }
+  .input:disabled {
+    opacity: 0.6;
+  }
+  .input[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+    min-height: 1.5rem;
+    padding: 0 0.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.3125rem;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    line-height: 1.1rem;
+    white-space: nowrap;
+  }
+  button.chip,
+  a.chip,
+  label.chip {
+    min-height: 1.875rem;
+    padding-inline: 0.625rem;
+    transition: background-color 120ms;
+  }
+  button.chip:hover,
+  a.chip:hover,
+  label.chip:hover {
+    background: var(--raised);
+  }
+
+  /* Radio or checkbox that stays keyboard reachable while its label is the visible control. */
+  .proxy-input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: inherit;
+  }
+  label:has(.proxy-input) {
+    position: relative;
+  }
+  label:has(.proxy-input:focus-visible) {
+    outline: 2px solid var(--sun-strong);
+    outline-offset: 2px;
+  }
+
+  .link {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .eyebrow {
+    color: var(--ink-3);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.15rem;
+  }
+
+  /* Reading matter: titles and abstracts. */
+  .title {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    overflow-wrap: anywhere;
+  }
+  .prose {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+    hyphens: auto;
+    hyphenate-limit-chars: 9 4 4;
+  }
+  .page-title {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-size: 1.75rem;
+    line-height: 2.1rem;
+    letter-spacing: -0.015em;
+  }
+  .section-title {
+    font-weight: 600;
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+  }
+
+  /* Inside an element with `--h`, the hue of a field. */
+  .hued {
+    --hued-solid: oklch(var(--hue-solid) var(--h));
+    --hued-ink: oklch(var(--hue-ink) var(--h));
+    --hued-soft: oklch(var(--hue-soft) var(--h));
+    --hued-band: oklch(var(--hue-band) var(--h));
+  }
+  .hued-none {
+    --hued-solid: var(--ink-3);
+    --hued-ink: var(--ink-2);
+    --hued-soft: var(--raised);
+    --hued-band: var(--sig-band-none);
+  }
+
+  .skeleton {
+    border-radius: 0.25rem;
+    background: linear-gradient(90deg, var(--raised) 30%, var(--line) 48%, var(--raised) 66%);
+    background-size: 300% 100%;
+    animation: shimmer 1.8s linear infinite;
+  }
+
+  /* Not called "page": that name belongs to the pages of PDF.js. */
+  .frame {
+    width: 100%;
+    max-width: 70rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (width >= 48rem) {
+    .frame {
+      padding-inline: 2rem;
+    }
+  }
+  @media (width >= 80rem) {
+    .frame {
+      padding-inline: 3rem;
+    }
+  }
+
+  dialog.modal {
+    margin: auto;
+    padding: 0;
+    width: min(31rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-pop);
+  }
+  dialog.modal::backdrop {
+    background: var(--scrim);
+  }
+  dialog.modal[open] {
+    animation: rise 150ms ease-out;
+  }
+
+  .kbd {
+    display: inline-block;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--surface);
+    padding: 0 0.3rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    line-height: 1.1rem;
+  }
+}
+
+@layer utilities {
+  .nums {
+    font-variant-numeric: tabular-nums;
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* A filter: "Label  Value". In use, it has a dark edge. */
+@layer components {
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.25rem;
+    padding: 0 0.6rem 0 0.7rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-ctl);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    transition: background-color 120ms;
+  }
+  @media (width < 40rem) {
+    .pill {
+      gap: 0.3rem;
+      padding-inline: 0.5rem;
+      font-size: 0.8125rem;
+    }
+  }
+  .pill:hover {
+    background: var(--raised);
+  }
+  .pill:focus-visible {
+    border-radius: var(--radius-ctl);
+  }
+  .pill[data-active] {
+    border-color: var(--ink-2);
+    box-shadow: inset 0 0 0 1px var(--ink-2);
+  }
+}
