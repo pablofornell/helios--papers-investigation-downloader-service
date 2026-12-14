@@ -1,0 +1,401 @@
+#!/usr/bin/env bash
+# Installs or updates the PIDS server as a systemd service. Run it with sudo:
+#
+#   sudo bash deploy/install.sh [--uid N] [--gid N | --user NAME] /path/to/pids-server /path/to/paper/folder
+#
+# The arguments, the accounts and the folder are checked before anything is changed, so a
+# wrong call changes nothing. Running it again is safe: it updates the binary and the unit,
+# keeps an existing /etc/pids/pids.env (it is made readable by root only), and restarts the service.
+set -euo pipefail
+
+readonly BIN_DEST=/usr/local/bin/pids-server
+readonly ENV_DIR=/etc/pids
+readonly UNIT_DIR=/etc/systemd/system
+readonly ENV_FILE="$ENV_DIR/pids.env"
+readonly UNIT_DEST="$UNIT_DIR/pids.service"
+readonly DROPIN_DIR="$UNIT_DIR/pids.service.d"
+readonly DROPIN_FILE="$DROPIN_DIR/10-user.conf"
+# Folders the unit hides (ProtectHome, PrivateTmp) or makes read-only (ProtectSystem=full).
+readonly -a PROTECTED_DIRS=(/home /root /tmp /var/tmp /run/user /usr /etc /boot)
+readonly TOTAL=9
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+unit_src="$script_dir/pids.service"
+env_example="$script_dir/pids.env.example"
+
+# Temp files made by this script. They are removed on every exit, successful or not.
+tmp_files=()
+cleanup() {
+  if ((${#tmp_files[@]} > 0)); then
+    rm -f -- "${tmp_files[@]}"
+  fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+die() {
+  echo "error: $*" >&2
+  exit 1
+}
+
+usage() {
+  cat <<'EOF'
+Usage: sudo bash deploy/install.sh [--uid N] [--gid N | --user NAME] BINARY PAPER_FOLDER
+
+  BINARY           the built server, for example target/release/pids-server
+  PAPER_FOLDER     the folder that papers are downloaded into (must already exist)
+  --uid N          user id for the pids user (use the id the NFS server expects)
+  --gid N          group id for the pids group (same reason)
+  --user NAME      run the service as this existing account instead of the pids user,
+                   with its primary group (not root). Cannot be combined with --uid/--gid.
+                   It is stored in /etc/systemd/system/pids.service.d/10-user.conf and kept
+                   by later runs. Delete that file to go back to the pids user.
+
+Both paths must be absolute and use only letters, digits, ". _ / -".
+The paper folder cannot be at or below /home, /root, /tmp, /var/tmp, /run/user, /usr,
+/etc or /boot: the service cannot use them. Symbolic links are resolved before the check.
+The folder is not created here. Create the .pids-root marker from the web interface.
+EOF
+}
+
+# A path is OK when it is absolute, uses only safe characters, and has no "." or ".." parts.
+valid_path() {
+  local p="$1" re='^/[A-Za-z0-9._/-]+$'
+  [[ $p =~ $re ]] || return 1
+  [[ $p != */ ]] || return 1
+  case "$p/" in
+    */./* | */../* | *//*) return 1 ;;
+  esac
+  return 0
+}
+
+valid_id() {
+  local re='^[0-9]+$'
+  [[ $1 =~ $re ]] && (("$1" >= 1 && "$1" <= 65533))
+}
+
+valid_account_name() {
+  local re='^[A-Za-z_][A-Za-z0-9_.-]{0,31}$'
+  [[ $1 =~ $re ]]
+}
+
+# Prints the protected folder that path $1 is at or below. Fails when there is none.
+# Each protected folder is also compared by its resolved name (on some systems /home is a link).
+protected_dir_for() {
+  local p="$1" d r
+  for d in "${PROTECTED_DIRS[@]}"; do
+    r="$(realpath -m -- "$d")"
+    if [[ $p == "$d" || $p == "$d"/* || $p == "$r" || $p == "$r"/* ]]; then
+      printf '%s\n' "$d"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# The last KEY=value line of a KEY=value file, without spaces and quotes. PIDS values
+# (addresses, paths, user names) never contain them.
+file_value() {
+  local key="$1" file="$2" line v=""
+  while IFS= read -r line || [[ -n $line ]]; do
+    line="${line#"${line%%[![:space:]]*}"}"
+    if [[ $line == "$key="* ]]; then
+      v="${line#"$key="}"
+    fi
+  done <"$file"
+  printf '%s' "${v//[\"\'[:space:]]/}"
+}
+
+# Whether file $2 has a line that is exactly $1. Compares in bash, so the value (which may be
+# the password) is never in the argument list of a program.
+file_has_line() {
+  local want="$1" file="$2" line
+  while IFS= read -r line || [[ -n $line ]]; do
+    [[ $line == "$want" ]] && return 0
+  done <"$file"
+  return 1
+}
+
+# Whether path $1 is $2 or below it.
+is_within() {
+  local p="$1" root="$2"
+  root="${root%/}"
+  [[ -z $root || $p == "$root" || $p == "$root"/* ]]
+}
+
+uid_opt=""
+gid_opt=""
+user_opt=""
+while (($# > 0)); do
+  case "$1" in
+    --uid)
+      (($# >= 2)) || die "--uid needs a number"
+      valid_id "$2" || die "--uid must be a number from 1 to 65533"
+      uid_opt="$2"
+      shift 2
+      ;;
+    --gid)
+      (($# >= 2)) || die "--gid needs a number"
+      valid_id "$2" || die "--gid must be a number from 1 to 65533"
+      gid_opt="$2"
+      shift 2
+      ;;
+    --user)
+      (($# >= 2)) || die "--user needs an account name"
+      valid_account_name "$2" || die "--user must be an account name with only letters, digits, . _ - : $2"
+      user_opt="$2"
+      shift 2
+      ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -*)
+      die "unknown option: $1 (see --help)"
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+[[ -z $user_opt || (-z $uid_opt && -z $gid_opt) ]] \
+  || die "--user cannot be combined with --uid or --gid: they only apply to the pids user that --user replaces"
+(($# == 2)) || die "two arguments are needed: BINARY PAPER_FOLDER (see --help)"
+bin_src="$1"
+paper_dir="$2"
+
+valid_path "$bin_src" || die "BINARY must be an absolute path with only letters, digits, . _ / - : $bin_src"
+valid_path "$paper_dir" || die "PAPER_FOLDER must be an absolute path with only letters, digits, . _ / - : $paper_dir"
+[[ -f $bin_src && -x $bin_src ]] || die "BINARY is not an executable file: $bin_src"
+[[ -f $unit_src && -f $env_example ]] || die "run this script from the repository: $script_dir is missing pids.service or pids.env.example"
+
+if ((EUID != 0)); then
+  die "run this script with sudo (argument checks passed; nothing was changed)"
+fi
+
+for tool in systemctl systemd-analyze useradd groupadd getent curl install mktemp realpath base64; do
+  command -v "$tool" >/dev/null 2>&1 || die "$tool is needed but not found"
+done
+
+echo "[1/$TOTAL] Checking the account and the paper folder (nothing is changed yet)"
+
+# --- Paper folder ---------------------------------------------------------------
+paper_real="$(realpath -m -- "$paper_dir")"
+for candidate in "$paper_dir" "$paper_real"; do
+  if blocked="$(protected_dir_for "$candidate")"; then
+    if [[ $candidate == "$paper_dir" ]]; then
+      die "PAPER_FOLDER $paper_dir is at or below $blocked. The service cannot use it: its unit hides or protects that folder. Use a folder on a share, for example under /mnt or /srv."
+    fi
+    die "PAPER_FOLDER $paper_dir resolves to $paper_real, which is at or below $blocked. The service cannot use it: its unit hides or protects that folder. Use a folder on a share, for example under /mnt or /srv."
+  fi
+done
+[[ -d $paper_dir ]] || echo "warning: $paper_dir does not exist yet. The service will not write there until it exists." >&2
+
+# --- Account the service runs as ---------------------------------------------------
+# run_user/run_group: who runs the service. create_pids: whether this run makes the pids account.
+run_user=pids
+run_group=pids
+create_pids=1
+write_dropin=0
+
+if [[ -n $user_opt ]]; then
+  entry="$(getent passwd "$user_opt" || true)"
+  [[ -n $entry ]] || die "--user $user_opt: no such account. It must already exist."
+  acct_uid="$(cut -d: -f3 <<<"$entry")"
+  acct_gid="$(cut -d: -f4 <<<"$entry")"
+  [[ $user_opt != root && $acct_uid != 0 ]] || die "--user must not be root: the service does not need it and runs without it"
+  [[ $acct_gid != 0 ]] || die "--user $user_opt has root as its primary group; pick an account with its own group"
+  group_entry="$(getent group "$acct_gid" || true)"
+  [[ -n $group_entry ]] || die "--user $user_opt: its primary group (id $acct_gid) has no name"
+  run_user="$user_opt"
+  run_group="$(cut -d: -f1 <<<"$group_entry")"
+  valid_account_name "$run_group" || die "--user $user_opt: the group name is not usable in a unit file: $run_group"
+  create_pids=0
+  write_dropin=1
+elif [[ -e $DROPIN_FILE ]]; then
+  # An earlier run used --user. Do not silently go back to the pids user.
+  run_user="$(file_value User "$DROPIN_FILE")"
+  run_group="$(file_value Group "$DROPIN_FILE")"
+  if ! valid_account_name "$run_user" || ! valid_account_name "$run_group"; then
+    die "cannot read User= and Group= from $DROPIN_FILE. Fix or delete that file."
+  fi
+  [[ -n $(getent passwd "$run_user" || true) ]] \
+    || die "$DROPIN_FILE runs the service as $run_user, which does not exist. Pass --user NAME, or delete that file to use the pids user."
+  [[ -z $uid_opt && -z $gid_opt ]] \
+    || die "--uid and --gid are for the pids user, but $DROPIN_FILE runs the service as $run_user. Pass --user NAME, or delete that file."
+  create_pids=0
+  echo "  keeping User=$run_user Group=$run_group from $DROPIN_FILE (delete the file to go back to the pids user)"
+fi
+
+if ((create_pids)); then
+  # All ids are checked here, before anything is created.
+  need_group=1
+  need_user=1
+  group_entry="$(getent group pids || true)"
+  if [[ -n $group_entry ]]; then
+    need_group=0
+    if [[ -n $gid_opt && $(cut -d: -f3 <<<"$group_entry") != "$gid_opt" ]]; then
+      die "group pids exists with another id than --gid $gid_opt"
+    fi
+  elif [[ -n $gid_opt ]]; then
+    other="$(getent group "$gid_opt" | cut -d: -f1 || true)"
+    [[ -z $other ]] || die "--gid $gid_opt is already used by the group $other"
+  fi
+  entry="$(getent passwd pids || true)"
+  if [[ -n $entry ]]; then
+    need_user=0
+    if [[ -n $uid_opt && $(cut -d: -f3 <<<"$entry") != "$uid_opt" ]]; then
+      die "user pids exists with another id than --uid $uid_opt"
+    fi
+    primary="$(getent group "$(cut -d: -f4 <<<"$entry")" | cut -d: -f1 || true)"
+    [[ $primary == pids ]] || die "user pids must have pids as its primary group"
+  elif [[ -n $uid_opt ]]; then
+    other="$(getent passwd "$uid_opt" | cut -d: -f1 || true)"
+    [[ -z $other ]] || die "--uid $uid_opt is already used by the account $other"
+  fi
+fi
+
+# --- Existing settings -------------------------------------------------------------
+if [[ -e $ENV_FILE ]]; then
+  roots="$(file_value PIDS_ALLOWED_ROOTS "$ENV_FILE")"
+  roots="${roots:-/mnt}"
+  found=0
+  IFS=: read -ra root_list <<<"$roots"
+  for root in "${root_list[@]}"; do
+    if is_within "$paper_dir" "$root" || is_within "$paper_real" "$root"; then
+      found=1
+    fi
+  done
+  if ((!found)); then
+    echo "warning: PIDS_ALLOWED_ROOTS in $ENV_FILE is '$roots' and does not contain $paper_dir. PIDS will refuse that folder. Add it to the list, then run: sudo systemctl restart pids" >&2
+  fi
+fi
+
+echo "[2/$TOTAL] Preparing the service account"
+if ((create_pids)); then
+  if ((need_group)); then
+    groupadd --system ${gid_opt:+--gid "$gid_opt"} pids
+    echo "  created group pids"
+  fi
+  if ((need_user)); then
+    useradd --system --gid pids --home-dir /var/lib/pids --no-create-home \
+      --shell /usr/sbin/nologin ${uid_opt:+--uid "$uid_opt"} pids
+    echo "  created user pids"
+  else
+    echo "  user pids exists"
+  fi
+else
+  echo "  the service runs as the existing account $run_user (group $run_group)"
+  echo "  it needs write access to $paper_dir"
+fi
+
+echo "[3/$TOTAL] Installing the server binary to $BIN_DEST"
+tmp_files+=("$BIN_DEST.new")
+install -o root -g root -m 0755 -- "$bin_src" "$BIN_DEST.new"
+# Rename over the old file: a running server keeps the old inode, and nothing fails with "text file busy".
+mv -f -- "$BIN_DEST.new" "$BIN_DEST"
+
+echo "[4/$TOTAL] Preparing $ENV_FILE (an existing file keeps its content)"
+install -d -o root -g root -m 0755 "$ENV_DIR"
+if [[ -e $ENV_FILE ]]; then
+  echo "  kept the existing $ENV_FILE"
+  [[ -n $(file_value PIDS_PASSWORD "$ENV_FILE") ]] || echo "warning: PIDS_PASSWORD is empty or missing in $ENV_FILE" >&2
+  # systemd reads this file as root; the server never opens it.
+  chown root:root "$ENV_FILE"
+  chmod 0600 "$ENV_FILE"
+else
+  # Random 32-character password. It is written to the file only, never printed, and it is
+  # only ever used by bash builtins, so no program sees it in its arguments.
+  password="$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32 || true)"
+  [[ ${#password} -eq 32 ]] || die "cannot generate a password"
+  old_umask="$(umask)"
+  umask 077
+  tmp_env="$(mktemp "$ENV_DIR/.pids.env.XXXXXX")"
+  tmp_files+=("$tmp_env")
+  while IFS= read -r line || [[ -n $line ]]; do
+    case "$line" in
+      'PIDS_PASSWORD=') line="PIDS_PASSWORD=$password" ;;
+      'PIDS_ALLOWED_ROOTS=/mnt') line="PIDS_ALLOWED_ROOTS=$paper_dir" ;;
+    esac
+    printf '%s\n' "$line"
+  done <"$env_example" >"$tmp_env"
+  file_has_line "PIDS_PASSWORD=$password" "$tmp_env" || die "cannot write PIDS_PASSWORD"
+  file_has_line "PIDS_ALLOWED_ROOTS=$paper_dir" "$tmp_env" || die "cannot write PIDS_ALLOWED_ROOTS"
+  chown root:root "$tmp_env"
+  chmod 0600 "$tmp_env"
+  mv -f -- "$tmp_env" "$ENV_FILE"
+  unset password
+  umask "$old_umask"
+  echo "  created $ENV_FILE with a random PIDS_PASSWORD"
+  echo "  read it with: sudo grep '^PIDS_PASSWORD=' $ENV_FILE"
+fi
+
+echo "[5/$TOTAL] Installing the unit"
+install -o root -g root -m 0644 -- "$unit_src" "$UNIT_DEST"
+if ((write_dropin)); then
+  install -d -o root -g root -m 0755 "$DROPIN_DIR"
+  tmp_dropin="$(mktemp "$DROPIN_DIR/.10-user.conf.XXXXXX")"
+  tmp_files+=("$tmp_dropin")
+  {
+    printf '%s\n' "# Written by deploy/install.sh --user. Delete this file to run as the pids user again."
+    printf '%s\n' "[Service]" "User=$run_user" "Group=$run_group"
+  } >"$tmp_dropin"
+  chmod 0644 "$tmp_dropin"
+  mv -f -- "$tmp_dropin" "$DROPIN_FILE"
+  echo "  wrote $DROPIN_FILE: the service runs as $run_user:$run_group"
+fi
+
+echo "[6/$TOTAL] Reloading systemd and checking the unit"
+systemctl daemon-reload
+systemd-analyze verify "$UNIT_DEST" || die "systemd-analyze reports an error in $UNIT_DEST"
+
+echo "[7/$TOTAL] Enabling the service at boot"
+systemctl enable pids.service >/dev/null
+
+echo "[8/$TOTAL] Starting or restarting the service"
+if systemctl is-active --quiet pids.service; then
+  systemctl restart pids.service
+else
+  systemctl start pids.service
+fi
+
+echo "[9/$TOTAL] Checking that the service runs and answers /api/health"
+for _ in $(seq 1 15); do
+  systemctl is-active --quiet pids.service && break
+  sleep 1
+done
+systemctl is-active --quiet pids.service || die "pids.service is not active. See: journalctl -u pids.service -n 50"
+
+bind="$(file_value PIDS_BIND "$ENV_FILE")"
+bind="${bind:-127.0.0.1:8760}"
+[[ $bind == *:* ]] || die "PIDS_BIND in $ENV_FILE has no port: $bind"
+port="${bind##*:}"
+host="${bind%:*}"
+case "$host" in
+  0.0.0.0 | "") host=127.0.0.1 ;;
+  "[::]" | "::") host="[::1]" ;;
+esac
+health_url="http://$host:$port/api/health"
+body=""
+for _ in $(seq 1 15); do
+  body="$(curl --silent --show-error --max-time 5 -- "$health_url" || true)"
+  [[ $body == *'"status":"ok"'* ]] && break
+  sleep 1
+done
+[[ $body == *'"status":"ok"'* ]] || die "no healthy answer from $health_url. See: journalctl -u pids.service -n 50"
+
+echo "done: PIDS answers at $health_url"
+case "$bind" in
+  127.* | localhost:* | "[::1]:"*)
+    echo "note: PIDS listens only on this machine ($bind). Other computers, and the desktop app on them, cannot reach it."
+    echo "      To allow them, set PIDS_BIND=0.0.0.0:$port in $ENV_FILE and run: sudo systemctl restart pids"
+    echo "      That is plain HTTP: use it on a trusted network only, or keep $bind behind an HTTPS reverse proxy."
+    ;;
+esac
+echo "next: open the web interface, then set the paper folder and create its .pids-root marker."

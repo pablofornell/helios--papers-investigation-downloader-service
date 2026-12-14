@@ -1,0 +1,61 @@
+# PIDS server unit. Installed as /etc/systemd/system/pids.service by deploy/install.sh.
+#
+# The unit does not depend on the NFS mount. PIDS itself checks the .pids-root marker
+# and waits when the share is missing.
+#
+# ProtectSystem=full, not strict: strict needs ReadWritePaths=, which pins the share at
+# start. An automount that unmounts when idle and mounts again would then be lost.
+# File permissions keep the non-root pids user out of other folders.
+#
+# The service runs as the pids user. "install.sh --user NAME" overrides User= and Group= in
+# /etc/systemd/system/pids.service.d/10-user.conf; this file stays as it is.
+#
+# ProtectHome, PrivateTmp and ProtectSystem hide or protect /home, /root, /run/user, /tmp,
+# /var/tmp, /usr, /etc and /boot. The paper folder cannot be in any of them, and
+# install.sh refuses such a folder.
+
+[Unit]
+Description=PIDS, Papers Investigation Downloader Service
+Wants=network-online.target
+After=network-online.target remote-fs.target
+# Retry forever. Without this, repeated failures stop the restarts for good.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=pids
+Group=pids
+EnvironmentFile=/etc/pids/pids.env
+Environment=PIDS_DATA_DIR=/var/lib/pids
+ExecStart=/usr/local/bin/pids-server
+WorkingDirectory=/var/lib/pids
+# Creates /var/lib/pids (owned by pids) and keeps it across restarts. Nobody else may read
+# it: it has the database and the saved SerpApi key. systemd also sets the mode of an old folder.
+StateDirectory=pids
+StateDirectoryMode=0700
+# For the downloads: other programs read them.
+UMask=0022
+Restart=on-failure
+RestartSec=5
+# Time that systemd gives the server to stop before it kills it.
+TimeoutStopSec=20
+
+# Hardening
+NoNewPrivileges=yes
+# Host mounts made after start must reach the service.
+MountFlags=slave
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+LockPersonality=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target
