@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="1024" height="1024" fill="none">
+  <!-- Source of src-tauri/icons: the PIDS mark (web/public/favicon.svg) on a light tile.
+       Rebuild with: cargo tauri icon icon.svg -o <folder>, then copy the files that tauri.conf.json lists. -->
+  <rect width="32" height="32" rx="7" fill="#f6f7f8"/>
+  <g transform="translate(16 16) scale(0.95) translate(-15.1 -15.7)">
+    <path d="M8 3.5h8.2a6.6 6.6 0 0 0 8.8 8.8V26a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 26V6A2.5 2.5 0 0 1 8 3.5Z" fill="#17191c" stroke="#8d949b" stroke-width="1.4"/>
+    <circle cx="23.8" cy="7.2" r="4.7" fill="#f7b21b"/>
+    <g stroke-width="2.6" stroke-linecap="round">
+      <path d="M10 13.5h6" stroke="#ff7a59"/>
+      <path d="M10 18.3h10.5" stroke="#4ccf8d"/>
+      <path d="M10 23.1h8" stroke="#6aa5ff"/>
+    </g>
+  </g>
+</svg>

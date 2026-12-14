@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>PIDS</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="stylesheet" href="setup.css" />
+    <script src="setup.js" defer></script>
+  </head>
+  <body>
+    <main class="card">
+      <img class="logo" src="logo.svg" alt="" width="56" height="56" />
+      <h1>PIDS</h1>
+      <p class="subtitle">Papers Investigation Downloader Service</p>
+
+      <form id="form" novalidate>
+        <label for="server">Server address</label>
+        <input
+          id="server"
+          name="server"
+          type="text"
+          inputmode="url"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="http://192.168.1.20:8760"
+          aria-describedby="hint status"
+        />
+        <p id="hint" class="hint">The address of the PIDS server on your network, with the port if it has one.</p>
+
+        <p id="status" class="status" role="status" aria-live="polite" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="status-text"></span>
+        </p>
+
+        <button id="submit" type="submit">Connect</button>
+      </form>
+    </main>
+  </body>
+</html>

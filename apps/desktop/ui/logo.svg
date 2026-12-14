@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="64" height="64" fill="none">
+  <!-- The PIDS mark (web/src/lib/components/Logo.svelte): a sheet whose lines of text are lines of a spectrum, and the sun in its corner. -->
+  <style>
+    .paper { fill: #ffffff; stroke: #15171a; }
+    .sun { fill: #f6ae13; }
+    .l1 { stroke: oklch(0.61 0.15 29); }
+    .l2 { stroke: oklch(0.61 0.15 150); }
+    .l3 { stroke: oklch(0.61 0.15 255); }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #15171a; stroke: #eff0f2; }
+      .sun { fill: #ffbe2e; }
+      .l1 { stroke: oklch(0.76 0.145 29); }
+      .l2 { stroke: oklch(0.76 0.145 150); }
+      .l3 { stroke: oklch(0.76 0.145 255); }
+    }
+  </style>
+  <path class="paper" stroke-width="1.7" d="M8 3.5h8.2a6.6 6.6 0 0 0 8.8 8.8V26a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 26V6A2.5 2.5 0 0 1 8 3.5Z"/>
+  <circle class="sun" cx="23.8" cy="7.2" r="4.7"/>
+  <g stroke-width="2.6" stroke-linecap="round">
+    <path class="l1" d="M10 13.5h6"/>
+    <path class="l2" d="M10 18.3h10.5"/>
+    <path class="l3" d="M10 23.1h8"/>
+  </g>
+</svg>
