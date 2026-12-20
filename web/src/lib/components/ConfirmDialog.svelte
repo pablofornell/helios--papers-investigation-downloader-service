@@ -13,8 +13,8 @@
       <h2 id="confirm-title" class="title text-xl text-balance">{request.title}</h2>
       <div class="mt-3 space-y-3 text-ink-2">
         {#if request.warning}
-          <p class="flex gap-2 rounded-ctl border border-sun-line bg-sun-soft px-3 py-2 text-ink">
-            <TriangleAlert size={18} class="mt-0.5 shrink-0 text-sun-ink" aria-hidden="true" />
+          <p class="flex gap-2 rounded-ctl border border-warn-line bg-warn-soft px-3 py-2 text-ink">
+            <TriangleAlert size={18} class="mt-0.5 shrink-0 text-warn" aria-hidden="true" />
             <span>{request.warning}</span>
           </p>
         {/if}

@@ -23,7 +23,7 @@ folder on your network. It is the HGDS idea, changed for papers.
 5. Each paper gives 3 files: PDF, BibTeX, JSON. Folder: one for each year.
 6. Files are written only when the marker `.pids-root` is there (the share is mounted).
 7. Port 8760 and cookie `pids_session`, so HGDS and PIDS can run on one host.
-8. Look: Helios family. Sunlight through a prism. Each field of science has a spectral color.
+8. Look: Helios family. The card catalogue: each paper is an edge-notched index card. Each field of science has a hue.
 9. All builds and tests run on the Barbecue node.
 10. Work is on the branch `feat/pids-mvp`. No push without the user's approval.
 11. Not in the MVP: LaTeX sources (arXiv robots.txt forbids), notes, tags, many users.

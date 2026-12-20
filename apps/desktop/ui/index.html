@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f151f" media="(prefers-color-scheme: dark)" />
     <title>PIDS</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg" />
     <link rel="stylesheet" href="setup.css" />
@@ -11,9 +13,13 @@
   </head>
   <body>
     <main class="card">
-      <img class="logo" src="logo.svg" alt="" width="56" height="56" />
-      <h1>PIDS</h1>
-      <p class="subtitle">Papers Investigation Downloader Service</p>
+      <div class="head">
+        <img class="logo" src="logo.svg" alt="" width="48" height="48" />
+        <div>
+          <h1>PIDS</h1>
+          <p class="subtitle">Papers Investigation Downloader Service</p>
+        </div>
+      </div>
 
       <form id="form" novalidate>
         <label for="server">Server address</label>

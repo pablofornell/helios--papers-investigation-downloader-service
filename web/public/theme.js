@@ -12,5 +12,5 @@
     (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#0d0e10' : '#f6f7f8');
+  if (meta) meta.setAttribute('content', dark ? '#0f151f' : '#f6f2ea');
 })();

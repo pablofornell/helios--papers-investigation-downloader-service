@@ -93,6 +93,8 @@ test('every failed and every cancelled paper can be reached', async ({ page }) =
 test('a link to a job far down in its list brings it into view', async ({ page }) => {
   await open(page, '#/library', 'many-problems');
   const far = manyPapers(250)[90]!.arxiv_id!;
+  // The mock is a module that loads after the page: wait for it, as `mock()` does.
+  await page.waitForFunction('window.__mock !== undefined');
   const id = await page.evaluate((far) => (window as unknown as { __mock: { idOf(one: string): string } }).__mock.idOf(far), far);
   await go(page, `#/downloads?job=${id}`);
   await expect(page.locator(`#job-${id}`)).toBeFocused();

@@ -33,7 +33,7 @@
   const can = $derived(row.state === 'ready' && !job);
 </script>
 
-<li class="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3.5 gap-y-1 py-3.5" data-testid="import-row" data-state={job ? 'here' : row.state}>
+<li class="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-4 gap-y-1 py-4" data-testid="import-row" data-state={job ? 'here' : row.state}>
   <input type="checkbox" class="mt-1 size-4.5" bind:checked={row.chosen} disabled={!can} aria-label={T.choose(name)} />
   <div class="min-w-0">
     {#if asks}
@@ -44,7 +44,7 @@
       <p class="title text-[1.0625rem] leading-6">{#if link}<a class="hover:underline" href={link}>{name}</a>{:else}{name}{/if}</p>
     {/if}
     <p class="text-sm text-ink-2 empty:hidden">{[row.entry.authors.slice(0, 4).map(tex).join('; ') + (row.entry.authors.length > 4 ? ` ${S.paper.moreAuthors(row.entry.authors.length - 4)}` : ''), row.entry.year].filter(Boolean).join(' · ')}</p>
-    <p class={['mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm', bad ? 'text-danger' : job || row.state === 'added' ? 'text-ok' : row.state === 'ready' ? 'text-ink' : 'text-ink-2']} data-testid="row-state">
+    <p class={['mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm', bad ? 'text-danger' : job || row.state === 'added' ? 'text-ok' : row.state === 'ready' ? 'text-ink' : 'text-ink-2']} data-testid="row-state">
       {#if row.state === 'looking'}<Spinner size={15} />{:else if bad}<Ban size={15} aria-hidden="true" />{:else if job || row.state === 'added'}<CircleCheck size={15} aria-hidden="true" />{:else if row.state === 'ready'}{#if isPdf}<Link size={15} aria-hidden="true" />{:else}<FileCheck size={15} aria-hidden="true" />{/if}{:else}<CircleDashed size={15} aria-hidden="true" />{/if}
       <span class="font-medium">{status}</span>
       {#if row.state === 'none' && row.title}

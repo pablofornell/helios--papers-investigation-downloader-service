@@ -31,10 +31,10 @@
     T.yearBar(column.label, column.part) + (column.part !== column.total ? ` (${column.total.toLocaleString('en')})` : '');
 </script>
 
-<section class="grid gap-x-12 gap-y-7 md:grid-cols-2 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" aria-label={T.overview} data-testid="overview">
-  <figure class="min-w-0">
-    <figcaption class="flex items-baseline justify-between gap-3"><h2 class="text-sm font-semibold">{T.byYear}</h2><span class="text-xs text-ink-3 max-lg:hidden">{T.yearHint}</span></figcaption>
-    <div class="plot relative mt-7" class:hued={hue != null} style:--h={hue} role="group" aria-label={T.byYear}>
+<section class="card grid overflow-hidden xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" aria-label={T.overview} data-testid="overview">
+  <figure class="min-w-0 px-5 pt-4 pb-4 md:px-6">
+    <figcaption class="flex items-baseline justify-between gap-3"><h2 class="label-caps">{T.byYear}</h2><span class="hint truncate max-lg:hidden">{T.yearHint}</span></figcaption>
+    <div class="plot relative mt-6" class:hued={hue != null} style:--h={hue} role="group" aria-label={T.byYear}>
       <div class="columns" style:--n={view.years.length}>
         {#each view.years as column, i (column.label)}
           <button
@@ -50,7 +50,7 @@
           >
             {#if column.total}
               {#if i === peak}<span class="nums top text-2xs text-ink-3" aria-hidden="true">{max.toLocaleString('en')}</span>{/if}
-              <span class={['bar', !column.chosen && 'off']} style:height="{(column.total / max) * 100}%">
+              <span class={['bar', ranged && column.chosen && 'on', !column.chosen && 'off']} style:height="{(column.total / max) * 100}%">
                 {#if filter.field}<span class="part" style:height="{(column.part / column.total) * 100}%"></span>{/if}
               </span>
             {/if}
@@ -68,31 +68,31 @@
     </div>
   </figure>
 
-  <figure class="min-w-0">
-    <figcaption><h2 class="text-sm font-semibold">{T.byField}</h2></figcaption>
-    <ul class="mt-2">
+  <figure class="min-w-0 border-t border-line px-5 pt-4 pb-3 md:px-6 xl:border-t-0 xl:border-l">
+    <figcaption><h2 class="label-caps">{T.byField}</h2></figcaption>
+    <ul class="mt-2.5">
       {#each bars as bar (bar.id)}
         {@const name = bar.field?.name ?? T.noField}
         {@const on = filter.field === bar.id}
         <li class={bar.field ? 'hued' : 'hued-none'} style:--h={bar.field?.hue}>
-          <button type="button" class={['field', filter.field && !on && 'text-ink-3']} aria-pressed={on} aria-label={T.fieldBar(name, bar.count)} onclick={() => onchange({ field: on ? '' : bar.id === NO_FIELD ? NO_FIELD : bar.id })}>
-            <span class={['truncate text-left', on && 'font-semibold']}>{bar.field?.short ?? T.noField}</span>
-            <span class="h-2"><span class={['meter block h-full', filter.field && !on && 'off']} style:width="{Math.max(1.5, (bar.count / maxField) * 100)}%"></span></span>
-            <span class={['nums text-right', on ? 'font-semibold' : 'text-ink-2']}>{bar.count.toLocaleString('en')}</span>
+          <button type="button" class={['field', filter.field && !on && 'quiet']} aria-pressed={on} aria-label={T.fieldBar(name, bar.count)} onclick={() => onchange({ field: on ? '' : bar.id === NO_FIELD ? NO_FIELD : bar.id })}>
+            <span class={['truncate text-left', on && 'font-semibold text-ink']}>{bar.field?.short ?? T.noField}</span>
+            <span class="track"><span class="meter" style:width="{Math.max(2, (bar.count / maxField) * 100)}%"></span></span>
+            <span class={['nums text-right', on ? 'font-semibold text-ink' : 'text-ink-2']}>{bar.count.toLocaleString('en')}</span>
           </button>
         </li>
       {/each}
     </ul>
-    {#if view.fields.length > FEW + 1}<button type="button" class="btn btn-ghost btn-sm mt-1 -ml-2" aria-expanded={all} onclick={() => (all = !all)}>{all ? T.lessFields : T.moreFields(view.fields.length - FEW)}</button>{/if}
+    {#if view.fields.length > FEW + 1}<button type="button" class="btn btn-ghost btn-sm mt-1 -ml-2.5" aria-expanded={all} onclick={() => (all = !all)}>{all ? T.lessFields : T.moreFields(view.fields.length - FEW)}</button>{/if}
   </figure>
 </section>
 
 <style>
+  /* The years: thin columns in quiet ink on one base line, like the pencil marks of a count. */
   .columns {
     display: grid;
-    grid-template-columns: repeat(var(--n), minmax(0, 2rem));
-    justify-content: start;
-    height: 8.5rem;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    height: 7rem;
     border-bottom: 1px solid var(--line-strong);
   }
   .column {
@@ -102,26 +102,34 @@
     justify-content: center;
     height: 100%;
     padding: 0 1px;
+    border-radius: 2px 2px 0 0;
   }
   .column:hover {
-    background: var(--raised);
+    background: color-mix(in oklab, var(--raised) 70%, transparent);
   }
   .column:focus-visible {
     outline-offset: -2px;
   }
   .top {
     position: absolute;
-    bottom: 100%;
+    bottom: calc(100% + 0.125rem);
     white-space: nowrap;
   }
   .bar {
     position: relative;
     width: 100%;
-    max-width: 1.5rem;
+    max-width: 0.75rem;
     min-height: 2px;
     overflow: hidden;
-    border-radius: 3px 3px 0 0;
+    border-radius: 2px 2px 0 0;
+    background: var(--ink-3);
+    transition: background-color 120ms;
+  }
+  .column:hover .bar {
     background: var(--ink-2);
+  }
+  .bar.on {
+    background: var(--ink);
   }
   /* With a field, the whole column is quiet and the share of the field has its hue. */
   .bar:has(.part),
@@ -144,7 +152,7 @@
   .labels span {
     display: flex;
     justify-content: center;
-    padding-top: 0.2rem;
+    padding-top: 0.25rem;
     white-space: nowrap;
   }
   .labels b {
@@ -154,7 +162,7 @@
     position: absolute;
     bottom: calc(100% - 0.25rem);
     padding: 0.15rem 0.5rem;
-    border-radius: 4px;
+    border-radius: var(--radius-tag);
     background: var(--ink);
     color: var(--bg);
     font-size: 0.8125rem;
@@ -163,27 +171,40 @@
     transform: translateX(-50%);
     pointer-events: none;
   }
+  /* The fields: a ruled index, name, a thin gauge in the hue of the field, the count. */
   .field {
     display: grid;
-    grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) 2.75rem;
+    grid-template-columns: minmax(0, 1fr) minmax(2.5rem, 45%) 2.75rem;
     align-items: center;
-    gap: 0.75rem;
-    width: 100%;
-    min-height: 1.75rem;
-    padding: 0 0.25rem;
-    margin-left: -0.25rem;
-    border-radius: 4px;
+    gap: 0.875rem;
+    width: calc(100% + 0.75rem);
+    min-height: 1.875rem;
+    padding: 0 0.375rem;
+    margin-left: -0.375rem;
+    border-radius: var(--radius-tag);
+    color: var(--ink);
     font-size: 0.875rem;
   }
   .field:hover {
-    background: var(--raised);
+    background: color-mix(in oklab, var(--raised) 70%, transparent);
+  }
+  .field.quiet {
+    color: var(--ink-3);
+  }
+  .track {
+    display: block;
+    height: 0.3125rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--line) 70%, transparent);
   }
   .meter {
-    border-radius: 0 3px 3px 0;
+    display: block;
+    height: 100%;
+    border-radius: 999px;
     background: var(--hued-solid);
     forced-color-adjust: none;
   }
-  .meter.off {
-    opacity: 0.4;
+  .quiet .meter {
+    opacity: 0.35;
   }
 </style>

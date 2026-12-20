@@ -1,9 +1,12 @@
 <script lang="ts">
+  import CircleCheck from '@lucide/svelte/icons/circle-check';
   import HardDrive from '@lucide/svelte/icons/hard-drive';
+  import Info from '@lucide/svelte/icons/info';
   import LogOut from '@lucide/svelte/icons/log-out';
   import Monitor from '@lucide/svelte/icons/monitor';
   import Moon from '@lucide/svelte/icons/moon';
   import Sun from '@lucide/svelte/icons/sun';
+  import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { untrack } from 'svelte';
   import { signOut } from '../lib/actions';
   import ErrorState from '../lib/components/ErrorState.svelte';
@@ -59,25 +62,27 @@
   {#if session.settingsError && !settings}
     <ErrorState error={session.settingsError} onretry={() => session.loadSettings()} />
   {:else if !settings}
-    <div class="mt-6 space-y-4" role="status" aria-label={S.common.loading} data-testid="skeletons"><div class="skeleton h-64"></div><div class="skeleton h-32"></div></div>
+    <div class="mt-6 space-y-5" role="status" aria-label={S.common.loading} data-testid="skeletons"><div class="skeleton h-96 rounded-card"></div><div class="skeleton h-36 rounded-card"></div></div>
   {:else}
+    {@const state = live.storage?.state}
     <section class="card mt-6 overflow-hidden" aria-labelledby="set-storage">
-      <div class="p-5 sm:p-6">
-        <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
-          <div class="min-w-0 flex-1 basis-64">
-            <h2 id="set-storage" class="title text-xl">{T.storage}</h2>
-            <p class="mt-0.5 text-ink-2">{T.storageText}</p>
+      <header class="card-rule flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4 sm:px-6">
+        <h2 id="set-storage" class="title text-xl">{T.storage}</h2>
+        {#if state}
+          <span class={['state', state === 'ok' ? 'ok' : 'warn']}>{#if state === 'ok'}<CircleCheck size={14} aria-hidden="true" />{:else}<TriangleAlert size={14} aria-hidden="true" />{/if}{S.storage.states[state]}</span>
+        {/if}
+      </header>
+      <div class="px-5 pt-4 pb-6 sm:px-6">
+        <p class="max-w-2xl text-ink-2">{T.storageText}</p>
+        <div class="well mt-4 flex flex-wrap items-center gap-x-6 gap-y-1.5 px-4 py-3">
+          <div class="flex min-w-0 flex-1 basis-56 items-center gap-3">
+            <HardDrive size={18} class="shrink-0 {state === 'ok' ? 'text-ok' : state ? 'text-warn' : 'text-ink-3'}" aria-hidden="true" />
+            <div class="min-w-0">
+              <p class="label-caps">{T.current}</p>
+              <p class={settings.paper_path ? 'callno text-ink' : 'font-semibold'}>{settings.paper_path ?? T.notSet}</p>
+            </div>
           </div>
-          <div class="min-w-0 text-sm">
-            <p class="eyebrow">{T.current}</p>
-            <p class="flex items-center gap-1.5 font-semibold">
-              <HardDrive size={15} class="shrink-0 {live.storage?.state === 'ok' ? 'text-ok' : 'text-sun-ink'}" aria-hidden="true" />
-              <span class={settings.paper_path ? 'font-mono text-xs font-normal [overflow-wrap:anywhere]' : ''}>{settings.paper_path ?? T.notSet}</span>
-            </p>
-            {#if live.storage}
-              <p class="nums text-ink-2">{S.storage.states[live.storage.state]}{#if live.storage.free_bytes != null}, {T.freeOf(bytes(live.storage.free_bytes), bytes(live.storage.total_bytes))}{/if}</p>
-            {/if}
-          </div>
+          {#if live.storage?.free_bytes != null}<p class="nums text-sm text-ink-2">{T.freeOf(bytes(live.storage.free_bytes), bytes(live.storage.total_bytes))}</p>{/if}
         </div>
         <FolderSetup
           saved={settings.paper_path}
@@ -87,45 +92,91 @@
           onuse={useFolder}
         />
       </div>
-      <p class="border-t border-line px-5 py-2.5 text-sm text-ink-2 sm:px-6">{T.newJobsOnly}</p>
+      <p class="flex gap-2 border-t border-line bg-sunk px-5 py-3 text-sm text-ink-2 sm:px-6"><Info size={15} class="mt-0.5 shrink-0 text-ink-3" aria-hidden="true" />{T.newJobsOnly}</p>
     </section>
 
     <ScholarKey {settings} />
 
-    <section class="card mt-5 p-5 sm:p-6" aria-labelledby="set-look">
-      <h2 id="set-look" class="title text-xl">{T.appearance}</h2>
-      <fieldset class="mt-3">
+    <section class="card mt-5 overflow-hidden" aria-labelledby="set-look">
+      <header class="card-rule px-5 py-4 sm:px-6"><h2 id="set-look" class="title text-xl">{T.appearance}</h2></header>
+      <fieldset class="px-5 pt-4 pb-5 sm:px-6">
         <legend class="sr-only">{T.theme}</legend>
         <div class="grid gap-2.5 sm:grid-cols-3">
           {#each choices as { key, icon: Icon } (key)}
-            <label class="pick flex items-center gap-3 rounded-ctl border border-line-strong px-4 py-2.5">
+            <label class="pick flex items-center gap-3 rounded-ctl border border-line-strong bg-surface px-3.5 py-3">
               <input class="proxy-input" type="radio" name="theme" value={key} checked={theme.choice === key} onchange={() => theme.set(key)} />
-              <Icon size={19} class="shrink-0 text-ink-2" aria-hidden="true" />
-              <span><span class="block leading-tight font-semibold">{T.themes[key]}</span><span class="block text-sm text-ink-2">{T.themeText[key]}</span></span>
+              <span class="glyph flex size-9 shrink-0 items-center justify-center rounded-ctl bg-sunk text-ink-2"><Icon size={18} aria-hidden="true" /></span>
+              <span class="min-w-0 flex-1"><span class="block leading-tight font-semibold">{T.themes[key]}</span><span class="block text-sm text-ink-2">{T.themeText[key]}</span></span>
+              <span class="mark" aria-hidden="true"></span>
             </label>
           {/each}
         </div>
       </fieldset>
     </section>
 
-    <section class="card mt-5 flex flex-wrap items-center justify-between gap-4 p-5 sm:px-6" aria-labelledby="set-session">
-      <div><h2 id="set-session" class="title text-xl">{T.session}</h2><p class="text-ink-2">{T.sessionText}</p></div>
-      <button type="button" class="btn" onclick={signOut}><LogOut size={17} aria-hidden="true" />{S.nav.signOut}</button>
+    <section class="card mt-5 overflow-hidden" aria-labelledby="set-session">
+      <header class="card-rule px-5 py-4 sm:px-6"><h2 id="set-session" class="title text-xl">{T.session}</h2></header>
+      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-6">
+        <p class="text-ink-2">{T.sessionText}</p>
+        <button type="button" class="btn" onclick={signOut}><LogOut size={16} aria-hidden="true" />{S.nav.signOut}</button>
+      </div>
     </section>
 
-    <footer class="mt-8 flex items-center gap-3 text-sm text-ink-3">
-      <Logo size={26} />
-      <p><span class="font-semibold text-ink-2">{S.app.name}</span> · {S.app.fullName} · {T.version(settings.version)}</p>
+    <footer class="mt-10 flex items-center gap-3 border-t border-line pt-5 text-sm text-ink-3">
+      <Logo size={24} />
+      <p><span class="font-semibold text-ink-2">{S.app.name}</span> · {S.app.fullName} · <span class="nums">{T.version(settings.version)}</span></p>
     </footer>
   {/if}
 </div>
 
 <style>
+  .state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 1.625rem;
+    padding: 0 0.625rem;
+    border: 1px solid;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .state.ok {
+    border-color: var(--ok-line);
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+  .state.warn {
+    border-color: var(--warn-line);
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+  .pick {
+    transition:
+      background-color 120ms,
+      border-color 120ms;
+  }
   .pick:hover {
-    background: var(--raised);
+    border-color: var(--control);
   }
   .pick:has(:checked) {
     border-color: var(--ink);
     box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .pick:has(:checked) .glyph {
+    background: var(--ink);
+    color: var(--surface);
+  }
+  /* A radio mark: an open hole, punched when chosen. */
+  .mark {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    border: 1.5px solid var(--control);
+    border-radius: 50%;
+    background: var(--surface);
+  }
+  .pick:has(:checked) .mark {
+    border: 4.5px solid var(--ink);
   }
 </style>

@@ -52,7 +52,7 @@ class Theme {
     document.documentElement.dataset.theme = this.dark ? 'dark' : 'light';
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', this.dark ? '#0d0e10' : '#f6f7f8');
+      ?.setAttribute('content', this.dark ? '#0f151f' : '#f6f2ea');
   }
 }
 

@@ -29,7 +29,7 @@
     {
       info: 'border-info-line bg-info-soft',
       ok: 'border-ok-line bg-ok-soft',
-      warn: 'border-sun-line bg-sun-soft',
+      warn: 'border-warn-line bg-warn-soft',
       danger: 'border-danger-line bg-danger-soft',
     }[tone],
   ]}
@@ -38,7 +38,7 @@
     <Icon
       size={19}
       aria-hidden="true"
-      class={['mt-0.5 shrink-0', { info: 'text-info', ok: 'text-ok', warn: 'text-sun-ink', danger: 'text-danger' }[tone]].join(' ')}
+      class={['mt-0.5 shrink-0', { info: 'text-info', ok: 'text-ok', warn: 'text-warn', danger: 'text-danger' }[tone]].join(' ')}
     />
     <div class="min-w-0 text-ink-2">
       <p class="font-semibold text-ink">{title}</p>

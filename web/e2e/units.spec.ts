@@ -43,12 +43,22 @@ test('what people paste', () => {
   for (const bad of ['javascript:alert(1)', 'data:text/html,x', 'file:///etc/passwd', 'https://user:pw@example.org/', '//example.org/a']) expect(safeUrl(bad), bad).toBeNull();
 });
 
-test('a signature is always the same for one paper, in all its versions', () => {
+test('a notch signature is always the same for one paper, in all its versions', () => {
   const paper = papers[0]!;
   expect(signatureOf(paper)).toEqual(signatureOf({ ...paper }));
-  expect(signatureOf({ ...paper, key: paper.key.replace(/v\d+$/, 'v9') }).lines).toEqual(signatureOf(paper).lines);
-  expect(signatureOf(papers[1]!).lines).not.toEqual(signatureOf(paper).lines);
-  expect(signatureOf(paper).segments.map((one) => one.category)).toEqual(['cs.LG', 'cs.CL', 'stat.ML']);
+  // A known card edge: a change of the hash would change every card in every library.
+  expect(paper.key).toBe('arxiv:2611.04127v2');
+  expect(signatureOf(paper).notches.map(Number).join('')).toBe('0011010000010111');
+  // Other categories give another cache entry, so this is computed again, and the edge is the same.
+  expect(signatureOf({ ...paper, key: 'arxiv:2611.04127v1', categories: ['math.GT'] }).notches).toEqual(signatureOf(paper).notches);
+  expect(signatureOf({ ...paper, key: paper.key.replace(/v\d+$/, 'v9') }).notches).toEqual(signatureOf(paper).notches);
+  expect(signatureOf(papers[1]!).notches).not.toEqual(signatureOf(paper).notches);
+  for (const one of papers) {
+    const count = signatureOf(one).notches.filter(Boolean).length;
+    expect(count).toBeGreaterThanOrEqual(4);
+    expect(count).toBeLessThanOrEqual(7);
+  }
+  expect(signatureOf(paper).tabs.map((one) => one.category)).toEqual(['cs.LG', 'cs.CL', 'stat.ML']);
   expect(stableKey('web:5f0c9b1e22a47d10')).toBe('web:5f0c9b1e22a47d10');
 });
 

@@ -150,10 +150,10 @@ export function viewOf(jobs: Job[], filter: Filter): View {
     }
   }
 
-  const spectrum = new Map(FIELDS.map((field, i) => [field.id, i]));
+  const place = new Map(FIELDS.map((field, i) => [field.id, i]));
   const fields = [...byField]
     .map(([id, count]): FieldBar => ({ id, field: fieldById(id), count }))
-    .sort((a, b) => b.count - a.count || (spectrum.get(a.id) ?? 99) - (spectrum.get(b.id) ?? 99));
+    .sort((a, b) => b.count - a.count || (place.get(a.id) ?? 99) - (place.get(b.id) ?? 99));
   if (filter.field && !byField.has(filter.field)) fields.push({ id: filter.field, field: fieldById(filter.field), count: 0 });
   return { list: sorted(list, filter.sort), years, fields };
 }

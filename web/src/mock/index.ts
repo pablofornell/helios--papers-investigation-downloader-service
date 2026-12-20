@@ -295,7 +295,7 @@ export function installMock(): void {
   function route(method: string, path: string, params: URLSearchParams, body: any): Response {
     if (path === '/login') {
       if (is('login-limited')) return fail(429, 'rate_limited', 'Too many tries.', { 'Retry-After': '42' });
-      if (body.password !== 'sunrise') return fail(401, 'invalid_password', 'Wrong password.');
+      if (body.password !== 'catalogue') return fail(401, 'invalid_password', 'Wrong password.');
       signedIn = true;
       sessionStorage.setItem('mock.in', '1');
       return gone();

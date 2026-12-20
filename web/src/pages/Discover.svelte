@@ -1,5 +1,7 @@
 <script lang="ts">
   import ArrowDownToLine from '@lucide/svelte/icons/arrow-down-to-line';
+  import History from '@lucide/svelte/icons/history';
+  import KeyRound from '@lucide/svelte/icons/key-round';
   import Layers from '@lucide/svelte/icons/layers';
   import X from '@lucide/svelte/icons/x';
   import { untrack } from 'svelte';
@@ -15,7 +17,7 @@
   import ScholarRow from '../lib/components/ScholarRow.svelte';
   import SearchBox from '../lib/components/SearchBox.svelte';
   import SourceTabs from '../lib/components/SourceTabs.svelte';
-  import Spectrum from '../lib/components/Spectrum.svelte';
+  import FieldIndex from '../lib/components/FieldIndex.svelte';
   import Spinner from '../lib/components/Spinner.svelte';
   import Waiting from '../lib/components/Waiting.svelte';
   import YearFilter from '../lib/components/YearFilter.svelte';
@@ -133,7 +135,7 @@
   <h1 tabindex="-1" class={active ? 'page-title [overflow-wrap:anywhere]' : 'title text-[2.125rem] leading-[1.15] tracking-tight text-balance sm:text-[2.75rem]'}>{heading}</h1>
   {#if !active}<p class="prose mt-2 max-w-xl text-lg leading-7 text-ink-2">{isScholar ? S.discover.introScholar : S.discover.intro}</p>{/if}
 
-  <div class={active ? 'mt-4' : 'mt-7'}>
+  <div class={['search', active ? 'mt-5' : 'mt-8']}>
     <SourceTabs source={isScholar ? 'scholar' : 'arxiv'} {text} from={search.from} to={search.to} />
     <SearchBox bind:text bind:scope source={isScholar ? 'scholar' : 'arxiv'} onsubmit={submit}>
       {#snippet filters()}
@@ -155,15 +157,18 @@
   {#if !active && isScholar && !hasKey}
     <ScholarPath {text} from={search.from} to={search.to} />
   {:else if !active}
-    {#if !isScholar}<Spectrum />{:else}<p class="mt-5 text-ink-2">{S.scholar.ready}{#if session.settings?.scholar_searches_left != null}{' '}{S.scholar.left(session.settings.scholar_searches_left)}{/if}</p>{/if}
+    {#if !isScholar}<FieldIndex />{:else}
+      <p class="well mt-5 flex items-start gap-3 px-4 py-3 text-ink-2"><KeyRound size={17} class="mt-0.5 shrink-0 text-ok" aria-hidden="true" /><span>{S.scholar.ready}{#if session.settings?.scholar_searches_left != null}{' '}<span class="nums">{S.scholar.left(session.settings.scholar_searches_left)}</span>{/if}</span></p>
+    {/if}
     {#if recent.items.length}
-      <section class="mt-9" aria-labelledby="recent-title">
-        <div class="flex items-center justify-between"><h2 id="recent-title" class="section-title">{S.discover.recent}</h2><button type="button" class="btn btn-ghost btn-sm" onclick={() => recent.clear()}>{S.discover.recentClear}</button></div>
-        <ul class="mt-2 border-t border-line" data-testid="recent">
+      <section class="mt-10" aria-labelledby="recent-title">
+        <div class="flex items-center justify-between gap-4"><h2 id="recent-title" class="label-caps">{S.discover.recent}</h2><button type="button" class="btn btn-ghost btn-sm -mr-2" onclick={() => recent.clear()}>{S.discover.recentClear}</button></div>
+        <ul class="hairlines mt-1.5" data-testid="recent">
           {#each recent.items as entry (entry.target)}
-            <li class="flex items-center border-b border-line">
-              <a class="min-w-0 flex-1 truncate py-2.5 hover:underline" href={entry.target}>{entry.label}</a>
-              <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label={S.discover.recentRemove(entry.label)} onclick={() => recent.remove(entry.target)}><X size={15} aria-hidden="true" /></button>
+            <li class="group flex items-center gap-3">
+              <History size={15} class="shrink-0 text-ink-3" aria-hidden="true" />
+              <a class="min-w-0 flex-1 truncate py-2.5 text-ink-2 hover:text-ink hover:underline hover:decoration-line-strong hover:underline-offset-3" href={entry.target}>{entry.label}</a>
+              <button type="button" class="btn btn-ghost btn-icon btn-sm -mr-1.5 text-ink-3" aria-label={S.discover.recentRemove(entry.label)} onclick={() => recent.remove(entry.target)}><X size={15} aria-hidden="true" /></button>
             </li>
           {/each}
         </ul>
@@ -171,14 +176,14 @@
     {/if}
   {:else}
     {#if !isScholar && search.categories.length > 1}
-      <ul class="mt-3 flex flex-wrap gap-1.5" aria-label={S.picker.chosen}>
+      <ul class="mt-3 flex flex-wrap gap-1.5 text-xs" aria-label={S.picker.chosen}>
         {#each search.categories as category (category)}
           <li><button type="button" class="chip" aria-label={S.picker.remove(categoryName(category))} onclick={() => change({ categories: search.categories.filter((one) => one !== category) })}><FieldTag {category} named /><X size={13} aria-hidden="true" /></button></li>
         {/each}
       </ul>
     {/if}
 
-    <div class="mt-5">
+    <div class="mt-6">
       {#if list.status === 'loading'}
         <Waiting source={isScholar ? 'scholar' : 'arxiv'} oncancel={stop} />
       {:else if list.status === 'error' && list.error}
@@ -190,7 +195,7 @@
           {#if search.from || search.to || search.categories.length}<button type="button" class="btn" onclick={() => change({ from: '', to: '', categories: search.text.trim() ? [] : search.categories })}>{S.discover.noFilters}</button>{/if}
         </EmptyState>
       {:else}
-        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line pb-2">
+        <div class="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line-strong pb-1.5">
           <p class="nums text-sm text-ink-2" role="status">{list.total != null ? S.discover.shownOf(list.items.length, list.total) : S.discover.shown(list.items.length)}{#if isScholar && session.settings?.scholar_searches_left != null}{' '}{S.scholar.left(session.settings.scholar_searches_left)}{/if}</p>
           {#if !isScholar && free.length}
             <button type="button" class="btn btn-ghost btn-sm -mr-2" onclick={() => (chosen = chosen.size ? new Set() : new Set(free.map((paper) => paper.key)))}>{chosen.size ? S.batch.clear : S.discover.selectAll(free.length)}</button>
@@ -201,7 +206,7 @@
         {:else}
           <ul class="divide-y divide-line" data-testid="results">{#each arxiv.items as paper (paper.key)}<li><PaperRow {paper} byUpdate={search.sort === 'updated'} chosen={chosen.has(paper.key)} onchoose={(on) => choose([paper.key], on)} /></li>{/each}</ul>
         {/if}
-        <div class="flex flex-col items-center gap-2 border-t border-line pt-6">
+        <div class="flex flex-col items-center gap-2 border-t border-line pt-7">
           {#if list.more === 'error' && list.moreError}<p class="text-danger" role="alert">{S.discover.moreFailed} {explain(list.moreError.code).title}.</p>{/if}
           {#if list.next != null}
             <button type="button" class="btn btn-lg" aria-disabled={list.more === 'loading'} onclick={() => list.loadMore()}>{#if list.more === 'loading'}<Spinner size={16} />{S.waiting.title[isScholar ? 'scholar' : 'arxiv']}{:else}{S.discover.loadMore}{/if}</button>
@@ -216,3 +221,12 @@
     {/if}
   {/if}
 </div>
+
+<style>
+  /* The current tab of a source is part of the search box, so it shows the focus of the field too. */
+  .search:global(:has(form input[type='text']:focus-visible) .tab[aria-current='page']) {
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--focus) 24%, transparent);
+    clip-path: inset(-4px -4px 0 -4px);
+  }
+</style>

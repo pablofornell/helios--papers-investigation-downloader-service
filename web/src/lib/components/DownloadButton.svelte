@@ -20,6 +20,7 @@
     version = null,
     large = false,
     primary = false,
+    class: extra = '',
   }: {
     /** Any name of the paper that stays the same. */
     id: string;
@@ -30,9 +31,11 @@
     version?: number | null;
     large?: boolean;
     primary?: boolean;
+    /** A fixed width, so the button stays the same size in every state. */
+    class?: string;
   } = $props();
 
-  const size = $derived(large ? 'btn-lg w-full' : '');
+  const size = $derived(large ? 'btn-lg w-full' : extra);
   const other = $derived(job?.state === 'done' && version != null && job.paper.version != null && job.paper.version < version ? job.paper.version : null);
   const pending = $derived(adder.pending.has(id));
   const pct = $derived(job ? percent(job.done_bytes, job.total_bytes) : null);
@@ -44,8 +47,10 @@
   {:else if job.state === 'failed'}
     <a class={['btn btn-danger', size]} href={href.downloads(job.id)} aria-label={S.paper.failedOf(title)}><CircleAlert size={16} aria-hidden="true" />{S.paper.failed}</a>
   {:else}
-    <a class={['btn nums', size]} href={href.downloads(job.id)} aria-label={job.state === 'running' ? S.paper.runningOf(title) : S.paper.queuedOf(title)}>
+    <a class={['btn nums relative overflow-hidden', size]} href={href.downloads(job.id)} aria-label={job.state === 'running' ? S.paper.runningOf(title) : S.paper.queuedOf(title)}>
       {#if job.state === 'running'}<Spinner size={15} />{pct == null ? S.jobState.running : S.paper.runningPct(pct)}{:else}<ListOrdered size={16} aria-hidden="true" />{S.jobState.queued}{/if}
+      <!-- The progress rule along the lower edge. The number is beside it in words. -->
+      {#if job.state === 'running' && pct != null}<span class="rule" aria-hidden="true"><span style:width="{pct}%"></span></span>{/if}
     </a>
   {/if}
 {:else}
@@ -60,3 +65,19 @@
     {#if pending}<Spinner size={15} />{S.paper.adding}{:else}<ArrowDownToLine size={16} aria-hidden="true" />{other ? S.paper.downloadVersion(version!) : S.paper.download}{/if}
   </button>
 {/if}
+
+<style>
+  .rule {
+    forced-color-adjust: none;
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--line);
+  }
+  .rule > span {
+    display: block;
+    height: 100%;
+    background: var(--stamp);
+    transition: width 500ms linear;
+  }
+</style>

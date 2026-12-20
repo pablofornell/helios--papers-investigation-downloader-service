@@ -7,7 +7,7 @@
   import { tex } from '../tex';
   import SignatureProgress from './SignatureProgress.svelte';
 
-  // The queue in one small box of the rail. Nothing when nothing waits.
+  // The queue as one small index card in the rail. Nothing when nothing waits.
   const wait = countdown(() => live.queue.next_start_at);
   const job = $derived(live.running ?? live.queued[0] ?? null);
   const pct = $derived(live.running ? percent(live.running.done_bytes, live.running.total_bytes) : 0);
@@ -27,9 +27,21 @@
 </script>
 
 {#if job}
-  <a href={href.downloads()} class="block rounded-card border border-line bg-surface p-3 hover:border-line-strong" data-testid="now-running">
+  <a href={href.downloads()} class="now card block px-3 pt-2.5 pb-3" data-testid="now-running">
     <p class="nums text-xs font-semibold text-ink-2">{line}</p>
-    <p class="title mt-0.5 mb-2 line-clamp-2 text-sm leading-snug">{tex(job.paper.title)}</p>
-    <SignatureProgress paper={job.paper} value={live.running ? (pct ?? 0) / 100 : 0} class="h-2" />
+    <p class="title mt-1 mb-2.5 line-clamp-2 text-sm leading-snug">{tex(job.paper.title)}</p>
+    <SignatureProgress paper={job.paper} value={live.running ? (pct == null ? null : pct / 100) : 0} class="h-3" />
   </a>
 {/if}
+
+<style>
+  .now {
+    transition:
+      border-color 120ms,
+      box-shadow 120ms;
+  }
+  .now:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-lift);
+  }
+</style>

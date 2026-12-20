@@ -61,7 +61,7 @@ test('sign in: wrong password, limit, and a session that ends', async ({ page })
   await page.keyboard.type('nope');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('alert')).toHaveText('That password is not correct.');
-  await page.getByLabel('Password', { exact: true }).fill('sunrise');
+  await page.getByLabel('Password', { exact: true }).fill('catalogue');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Library');
 

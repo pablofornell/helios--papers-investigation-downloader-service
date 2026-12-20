@@ -45,7 +45,7 @@
 
 <svelte:head>{#if shown}<meta name="paper" content={shown.key} />{/if}</svelte:head>
 <div class="frame pt-6 pb-16">
-  <a class="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-ink-2 hover:text-ink hover:underline" href={jobId ? href.library() : href.discover()} onclick={(event) => {
+  <a class="-ml-1 mb-4 inline-flex min-h-8 items-center gap-1.5 rounded-ctl px-1 text-sm font-medium text-ink-2 hover:text-ink hover:underline hover:decoration-line-strong hover:underline-offset-3" href={jobId ? href.library() : href.discover()} onclick={(event) => {
     // Back to the same list and place, when there is one.
     if (!jobId && known && history.length > 1) { event.preventDefault(); event.stopPropagation(); history.back(); }
   }}><ArrowLeft size={15} aria-hidden="true" />{jobId ? S.nav.library : known ? S.paper.backToResults : S.nav.discover}</a>
@@ -59,12 +59,17 @@
       <ErrorState {error} onretry={() => (attempt += 1)} />
     {/if}
   {:else}
-    <div role="status" data-testid="skeletons">
+    <!-- The shape of the card that comes. -->
+    <div class="card" role="status" data-testid="skeletons">
       <h1 tabindex="-1" class="sr-only">{S.paper.loading}</h1>
-      <div class="skeleton h-10 w-full sm:h-14"></div>
-      <p class="mt-3 text-sm text-ink-3">{jobId ? S.common.loading : S.waiting.text.arxiv}</p>
-      <div class="mt-6 max-w-2xl space-y-3"><div class="skeleton h-9 w-full"></div><div class="skeleton h-9 w-2/3"></div><div class="skeleton h-5 w-1/2"></div></div>
-      <div class="mt-9 max-w-2xl space-y-3">{#each [100, 96, 99, 91, 60] as width, i (i)}<div class="skeleton h-4" style:width="{width}%"></div>{/each}</div>
+      <div class="mx-5 flex gap-1.5 pt-1.5 sm:mx-8" aria-hidden="true">{#each Array.from({ length: 16 }, (_, i) => i) as i (i)}<span class="size-1.5 rounded-full bg-raised"></span>{/each}</div>
+      <div class="card-rule px-5 pt-5 pb-7 sm:px-8">
+        <div class="skeleton h-4 w-28"></div>
+        <div class="mt-4 max-w-2xl space-y-2.5"><div class="skeleton h-8 w-full"></div><div class="skeleton h-8 w-2/3"></div></div>
+        <div class="skeleton mt-4 h-4 w-1/2"></div>
+        <p class="mt-5 text-sm text-ink-3">{jobId ? S.common.loading : S.waiting.text.arxiv}</p>
+      </div>
+      <div class="max-w-2xl space-y-3 px-5 py-7 sm:px-8">{#each [100, 96, 99, 91, 60] as width, i (i)}<div class="skeleton h-4" style:width="{width}%"></div>{/each}</div>
     </div>
   {/if}
 </div>

@@ -20,7 +20,7 @@ test('search asks only on Enter, and the address keeps it', async ({ page }) => 
   expect(await asked(page, '/paper')).toHaveLength(0);
 });
 
-test('a field of the spectrum, categories, years and sort are one request each', async ({ page }) => {
+test('a field of the catalogue, categories, years and sort are one request each', async ({ page }) => {
   await open(page);
   await page.getByRole('link', { name: 'Computer Science' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('New in Computer Science');

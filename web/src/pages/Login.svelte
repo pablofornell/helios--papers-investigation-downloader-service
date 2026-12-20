@@ -4,7 +4,7 @@
   import { onDestroy, tick } from 'svelte';
   import { ApiError } from '../lib/api/client';
   import Logo from '../lib/components/Logo.svelte';
-  import PrismScene from '../lib/components/PrismScene.svelte';
+  import DrawerScene from '../lib/components/DrawerScene.svelte';
   import Spinner from '../lib/components/Spinner.svelte';
   import { session } from '../lib/state/session.svelte';
   import { S } from '../lib/strings';
@@ -65,29 +65,31 @@
   }
 </script>
 
-<!-- Phone: the light above, the form below. Wide: side by side. The fan meets the edge of the form. -->
-<main class="grid min-h-dvh grid-rows-[13rem_1fr] lg:grid-cols-[1.15fr_1fr] lg:grid-rows-1">
-  <PrismScene class="bg-sunk max-lg:border-b max-lg:border-line" />
-  <div class="flex items-start justify-center px-5 py-10 lg:items-center">
-    <div class="w-full max-w-sm">
-      <div class="flex items-center gap-3.5">
-        <Logo size={46} />
-        <div>
-          <p class="title text-4xl leading-none">{S.app.name}</p>
-          <p class="mt-1 text-sm leading-tight text-ink-2">{S.app.fullName}</p>
-        </div>
+<!-- One index card in the middle of the page. Wide: the catalogue on its left half, the form on its right. -->
+<main class="grid min-h-dvh place-items-center px-4 py-8 sm:px-6 sm:py-12">
+  <div class="card grid w-full max-w-[26rem] overflow-hidden shadow-pop lg:max-w-[58rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div class="hidden flex-col border-r border-line bg-sunk p-9 lg:flex">
+      {@render brand()}
+      <DrawerScene active={false} class="mt-8 h-52" />
+      <p class="prose mt-8 text-lg leading-7 text-pretty text-ink-2">{S.login.intro}</p>
+      <p class="mt-auto pt-8 text-sm text-ink-3">{S.app.module}</p>
+    </div>
+
+    <div class="flex flex-col p-6 sm:p-9 lg:justify-center lg:p-12">
+      <div class="lg:hidden">
+        {@render brand()}
+        <p class="prose mt-5 text-[1.0625rem] leading-7 text-pretty text-ink-2">{S.login.intro}</p>
       </div>
-      <p class="prose mt-6 text-lg leading-7 text-pretty text-ink-2">{S.login.intro}</p>
+      <h1 id="login-title" class="title text-2xl max-lg:mt-7">{S.login.title}</h1>
 
       {#if session.notice}
-        <p role="status" class="mt-5 rounded-ctl border border-info-line bg-info-soft px-3 py-2">
+        <p role="status" class="mt-4 rounded-ctl border border-info-line bg-info-soft px-3 py-2 text-sm">
           {session.notice === 'expired' ? S.login.expired : S.login.signedOut}
         </p>
       {/if}
 
-      <form class="mt-6" onsubmit={submit} novalidate aria-labelledby="login-title">
-        <h1 id="login-title" class="sr-only">{S.login.title}</h1>
-        <label class="block font-semibold" for="password">{S.login.password}</label>
+      <form class="mt-5" onsubmit={submit} novalidate aria-labelledby="login-title">
+        <label class="label" for="password">{S.login.password}</label>
         <div class="relative mt-1.5">
           <input
             bind:this={input}
@@ -105,12 +107,22 @@
           </button>
         </div>
         <!-- The text stays still during the countdown, so it is read once. -->
-        <p id="login-problem" role="alert" class="mt-2 min-h-6 text-danger">{problem ?? ''}</p>
-        <button type="submit" class="btn btn-primary btn-lg mt-3 w-full" disabled={busy || wait > 0}>
+        <p id="login-problem" role="alert" class="mt-2 min-h-6 text-sm text-danger">{problem ?? ''}</p>
+        <button type="submit" class="btn btn-primary btn-lg mt-2 w-full" disabled={busy || wait > 0}>
           {#if busy}<Spinner />{S.login.submitting}{:else}{S.login.submit}{#if wait > 0}<span class="nums">({wait})</span>{/if}{/if}
         </button>
       </form>
-      <p class="mt-8 text-sm text-ink-3">{S.app.module}</p>
+      <p class="mt-8 text-sm text-ink-3 lg:hidden">{S.app.module}</p>
     </div>
   </div>
 </main>
+
+{#snippet brand()}
+  <div class="flex items-center gap-3">
+    <Logo size={40} />
+    <div>
+      <p class="title text-[1.75rem] leading-none tracking-tight">{S.app.name}</p>
+      <p class="mt-1 text-sm leading-tight text-ink-3">{S.app.fullName}</p>
+    </div>
+  </div>
+{/snippet}

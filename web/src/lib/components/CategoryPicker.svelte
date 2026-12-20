@@ -76,18 +76,18 @@
         </div>
       {:else}
         <div class="grid h-full sm:grid-cols-[16.5rem_minmax(0,1fr)]">
-          <ul class={['overflow-y-auto border-line p-2 sm:border-r', inside && 'max-sm:hidden']} aria-label={S.picker.fields}>
+          <ul class={['overflow-y-auto border-line p-2 sm:border-r sm:bg-sunk', inside && 'max-sm:hidden']} aria-label={S.picker.fields}>
             {#each FIELDS as field (field.id)}
               {@const n = countIn(field)}
               <li class="hued" style:--h={field.hue}>
                 {#if field.categories.length}
-                  <button type="button" class={['flex min-h-9 w-full items-center gap-2.5 rounded-ctl px-3 py-1 text-left hover:bg-raised', field === open && 'sm:bg-raised sm:font-semibold']} aria-current={field === open ? 'true' : undefined} onclick={() => { open = field; inside = true; }}>
+                  <button type="button" class={['flex min-h-9 w-full items-center gap-2.5 rounded-ctl border border-transparent px-3 py-1 text-left hover:bg-raised', field === open && 'sm:border-line sm:bg-surface sm:font-semibold sm:shadow-ctl sm:hover:bg-surface']} aria-current={field === open ? 'true' : undefined} onclick={() => { open = field; inside = true; }}>
                     <span class="dot" aria-hidden="true"></span><span class="min-w-0 flex-1 leading-snug">{field.name}</span>
-                    {#if n}<span class="nums rounded bg-act px-1.5 text-xs font-semibold text-on-act">{n}<span class="sr-only"> {S.picker.chosenWord}</span></span>{/if}
+                    {#if n}<span class="badge badge-ink">{n}<span class="sr-only"> {S.picker.chosenWord}</span></span>{/if}
                     <ChevronRight size={15} class="shrink-0 text-ink-3" aria-hidden="true" />
                   </button>
                 {:else}
-                  <label class="flex min-h-9 items-center gap-2.5 rounded-ctl px-3 py-1 hover:bg-raised">
+                  <label class="flex min-h-9 items-center gap-2.5 rounded-ctl border border-transparent px-3 py-1 hover:bg-raised">
                     <span class="dot" aria-hidden="true"></span><span class="min-w-0 flex-1 leading-snug">{field.name}</span>
                     <input type="checkbox" class="size-4" checked={picked.includes(field.id)} onchange={() => toggle(field.id)} />
                   </label>

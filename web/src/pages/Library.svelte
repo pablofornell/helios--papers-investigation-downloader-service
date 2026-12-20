@@ -116,7 +116,7 @@
     </div>
     {#if live.done.length}
       <div class="flex gap-2">
-        <button type="button" class="btn btn-ghost" aria-pressed={overview} onclick={() => look({ overview: !overview })}><ChartColumn size={16} aria-hidden="true" />{overview ? T.hideOverview : T.overview}</button>
+        <button type="button" class="btn btn-ghost" aria-expanded={overview} aria-controls="library-overview" onclick={() => look({ overview: !overview })}><ChartColumn size={16} aria-hidden="true" />{overview ? T.hideOverview : T.overview}</button>
         <button type="button" class="btn" aria-disabled={exporting || !list.length} aria-label={T.exportAll(list.length)} onclick={() => list.length && save(list)}>{#if exporting}<Spinner size={15} />{T.exporting}{:else}<Quote size={15} aria-hidden="true" />{T.export}{/if}</button>
       </div>
     {/if}
@@ -126,37 +126,53 @@
   {#if !live.loaded && live.error}
     <ErrorState error={live.error} onretry={() => live.refresh()} />
   {:else if !live.loaded}
-    <div class="mt-7 space-y-4" role="status" aria-label={S.common.loading} data-testid="skeletons"><div class="skeleton h-40"></div>{#each [1, 2, 3, 4] as i (i)}<div class="skeleton h-20"></div>{/each}</div>
+    <div class="mt-6" role="status" aria-label={S.common.loading} data-testid="skeletons">
+      <div class="skeleton h-48 rounded-card"></div>
+      <div class="skeleton mt-7 h-9"></div>
+      <div class="mt-4 space-y-3">{#each [1, 2, 3, 4] as i (i)}<div class="skeleton h-20"></div>{/each}</div>
+    </div>
   {:else if !live.done.length}
     <EmptyState title={T.emptyTitle} text={T.emptyText}><a class="btn btn-primary" href={href.discover()}>{T.toDiscover}</a></EmptyState>
   {:else}
-    {#if overview}<div class="mt-6"><Overview {view} {filter} onchange={change} /></div>{/if}
+    <div id="library-overview" class="empty:hidden">{#if overview}<div class="mt-6"><Overview {view} {filter} onchange={change} /></div>{/if}</div>
 
-    <div class="sticky top-14 z-10 mt-7 border-b border-line-strong bg-bg pt-2.5 pb-2 md:top-0">
+    <div class="sticky top-14 z-10 mt-6 bg-bg pt-3 md:top-0">
       <div class="flex flex-wrap items-center gap-2">
-        <div class="relative min-w-0 flex-1 basis-48">
+        <div class="relative min-w-0 flex-1 basis-52">
           <Search size={17} class="pointer-events-none absolute top-2.5 left-3 text-ink-3" aria-hidden="true" />
           <input type="text" enterkeyhint="search" class="input min-h-9! py-1! pr-9 pl-9" value={filter.q} oninput={(event) => change({ q: event.currentTarget.value })} placeholder={T.searchPlaceholder} aria-label={T.search} autocomplete="off" autocapitalize="off" spellcheck="false" />
           {#if filter.q}<button type="button" class="btn btn-ghost btn-icon btn-sm absolute top-0.5 right-0.5" aria-label={T.clearSearch} onclick={() => change({ q: '' })}><X size={15} aria-hidden="true" /></button>{/if}
         </div>
-        <div class="flex shrink-0 rounded-ctl border border-line-strong xl:order-last bg-surface" role="group" aria-label={T.view}>
-          {#each [{ on: !table, label: T.views.list, icon: Rows3, value: false }, { on: table, label: T.views.table, icon: List, value: true }] as mode (mode.label)}
-            {@const Icon = mode.icon}
-            <button type="button" class={['flex h-8.5 w-9 items-center justify-center rounded-[0.375rem]', mode.on ? 'bg-act text-on-act' : 'text-ink-2 hover:bg-raised']} aria-pressed={mode.on} aria-label={mode.label} title={mode.label} onclick={() => look({ table: mode.value })}><Icon size={16} aria-hidden="true" /></button>
-          {/each}
-        </div>
         <div class="grid grid-cols-2 items-center gap-2 max-sm:w-full sm:flex sm:flex-wrap">
           <FilterSelect fit label={T.field} value={filter.field} options={fields} active={Boolean(filter.field)} onchange={(field) => change({ field })} />
           <YearFilter from={filter.from} to={filter.to} onchange={(from, to) => change({ from, to })} />
-          <FilterSelect label={T.source} value={filter.source} options={sources} active={Boolean(filter.source)} onchange={(source) => change({ source })} />
-          <FilterSelect label={T.sort} value={filter.sort} options={sorts} active={false} onchange={(sort) => change({ sort })} />
+          <FilterSelect fit label={T.source} value={filter.source} options={sources} active={Boolean(filter.source)} onchange={(source) => change({ source })} />
+          <FilterSelect fit label={T.sort} value={filter.sort} options={sorts} active={false} onchange={(sort) => change({ sort })} />
         </div>
       </div>
-      <div class="mt-2 flex min-h-8 items-center gap-3">
-        {#if list.length}<label class="flex items-center gap-2.5 pl-2 text-sm font-medium whitespace-nowrap"><input type="checkbox" class="size-4.5" checked={all} indeterminate={!all && list.some((job) => chosen.has(job.id))} onchange={(event) => chooseAll(event.currentTarget.checked)} />{T.selectShown(list.length)}</label>{/if}
+      <div class="mt-2 flex min-h-11 items-center gap-2 border-b sm:gap-3 border-line-strong pb-2">
+        {#if list.length}<label class="flex items-center gap-2.5 pl-2 text-sm font-medium whitespace-nowrap"><input type="checkbox" class="size-4.5" checked={all} indeterminate={!all && list.some((job) => chosen.has(job.id))} onchange={(event) => chooseAll(event.currentTarget.checked)} /><span class="max-sm:sr-only">{T.selectShown(list.length)}</span></label>{/if}
         <p class="nums ml-auto text-sm whitespace-nowrap text-ink-2" role="status" data-testid="library-count">{T.shown(list.length, live.done.length)}</p>
-        {#if filtered}<button type="button" class="btn btn-ghost btn-sm" aria-label={T.reset} title={T.reset} onclick={reset}><X size={15} class="sm:hidden" aria-hidden="true" /><span class="max-sm:hidden">{T.reset}</span></button>{/if}
+        {#if filtered}<button type="button" class="btn btn-ghost btn-sm" aria-label={T.reset} title={T.reset} onclick={reset}><X size={15} aria-hidden="true" /><span class="max-sm:hidden">{T.reset}</span></button>{/if}
+        <div class="segmented view shrink-0" role="group" aria-label={T.view}>
+          {#each [{ on: !table, label: T.views.list, icon: Rows3, value: false }, { on: table, label: T.views.table, icon: List, value: true }] as mode (mode.label)}
+            {@const Icon = mode.icon}
+            <button type="button" aria-pressed={mode.on} aria-label={mode.label} title={mode.label} onclick={() => look({ table: mode.value })}><Icon size={16} aria-hidden="true" /></button>
+          {/each}
+        </div>
       </div>
+      {#if table && list.length}
+        <div class="lib-cols label-caps h-8 border-b border-line" aria-hidden="true">
+          <span></span>
+          <span class="max-2xl:hidden">{T.columns.id}</span>
+          <span>{T.columns.title}</span>
+          <span class="max-lg:hidden">{T.columns.authors}</span>
+          <span>{T.columns.year}</span>
+          <span class="max-md:hidden">{T.columns.field}</span>
+          <span class="max-xl:hidden">{T.columns.added}</span>
+          <span></span>
+        </div>
+      {/if}
     </div>
 
     {#if list.length}
@@ -174,3 +190,12 @@
     {/if}
   {/if}
 </div>
+
+<style>
+  /* A small switch at the end of the line of counts: 2 rem, as high as the button beside it. */
+  .view > button {
+    min-height: 1.5rem;
+    width: 2rem;
+    padding: 0;
+  }
+</style>

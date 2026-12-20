@@ -1,4 +1,5 @@
-// The fields of science on arXiv. The order is the order of the spectrum: each field has one hue, from red to violet.
+// The fields of science on arXiv. Each field has one hue, and the hues go once around the color wheel in this order,
+// so that neighbors in the list are neighbors in color.
 
 export interface Category {
   id: string;

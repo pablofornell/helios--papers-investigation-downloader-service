@@ -1,6 +1,7 @@
 <script lang="ts">
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
+  import CornerDownLeft from '@lucide/svelte/icons/corner-down-left';
   import Search from '@lucide/svelte/icons/search';
   import X from '@lucide/svelte/icons/x';
   import type { Snippet } from 'svelte';
@@ -59,7 +60,7 @@
 
 <svelte:window {onkeydown} />
 
-<form class="box relative z-10 rounded-card border border-control bg-surface" role="search" onsubmit={submit}>
+<form class="box relative z-10 rounded-card border border-control bg-surface shadow-card" role="search" onsubmit={submit}>
   <div class="flex items-center">
     {#if source === 'arxiv'}
       <label class="relative hidden shrink-0 items-center self-stretch border-r border-line sm:flex">
@@ -87,23 +88,34 @@
       spellcheck="false"
     />
     {#if text}<button type="button" class="btn btn-ghost btn-icon" aria-label={S.discover.clear} onclick={() => { text = ''; input.focus(); }}><X size={17} aria-hidden="true" /></button>{/if}
-    <button type="submit" class="btn btn-primary m-2 ml-1 min-h-10 shrink-0 max-sm:w-10 max-sm:px-0">
+    <button type="submit" class="btn btn-primary m-2 ml-1 min-h-10 shrink-0 max-sm:w-10 max-sm:px-0 sm:px-4">
       {#if target}<span class="max-sm:sr-only">{S.discover.open}</span><ArrowRight size={17} aria-hidden="true" />{:else}<Search size={17} aria-hidden="true" /><span class="max-sm:sr-only">{submitLabel}</span>{/if}
     </button>
   </div>
-  <p id="search-offer" class={target ? 'border-t border-line px-4 py-2 text-sm text-ink-2' : 'sr-only'} role="status">{offer}</p>
-  <div class="grid grid-cols-[8fr_7fr] items-center gap-2 border-t border-line p-2 sm:flex sm:flex-wrap">{@render filters()}</div>
+  <p id="search-offer" class={target ? 'flex items-center gap-2 border-t border-line px-4 py-2 text-sm text-ink-2' : 'sr-only'} role="status">{#if target}<CornerDownLeft size={14} class="shrink-0 text-ink-3" aria-hidden="true" />{/if}{offer}</p>
+  <div class="filters grid grid-cols-[8fr_7fr] items-center gap-2 rounded-b-card border-t border-line p-2 sm:flex sm:flex-wrap">{@render filters()}</div>
 </form>
 
 <style>
-  .box:has(input:focus-visible) {
-    border-color: var(--ink-2);
-    outline: 2px solid var(--sun-strong);
-    outline-offset: 2px;
-    border-radius: var(--radius-card);
+  /* The field has the focus: the whole box shows it, as a single field does. */
+  .box:has(input[type='text']:focus-visible) {
+    border-color: var(--focus);
+    outline: 2px solid transparent;
+    box-shadow:
+      0 0 0 3px color-mix(in oklab, var(--focus) 24%, transparent),
+      var(--shadow-card);
   }
-  .box:has(:global(.relative :focus-visible)) {
+  input[type='text']:focus-visible {
     outline: none;
+  }
+  @media (forced-colors: active) {
+    .box:has(input[type='text']:focus-visible) {
+      outline-color: Highlight;
+    }
+  }
+  /* The filters lie in a shallow tray below the field. */
+  .filters {
+    background: color-mix(in oklab, var(--sunk) 55%, var(--surface));
   }
   select:focus-visible {
     outline-offset: -3px;

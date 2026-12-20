@@ -2602,7 +2602,7 @@ dependencies = [
 
 [[package]]
 name = "pids-desktop"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "reqwest",
  "serde",
@@ -2615,7 +2615,7 @@ dependencies = [
 
 [[package]]
 name = "pids-server"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "axum",
  "bytes",

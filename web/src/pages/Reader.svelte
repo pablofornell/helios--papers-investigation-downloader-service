@@ -232,19 +232,23 @@
     {#if outline?.length}
       <button bind:this={outlineButton} type="button" class="btn btn-ghost btn-icon" aria-expanded={outlineOpen} aria-controls="reader-outline" aria-label={R.outline} title={R.outline} onclick={toggleOutline}><ListTree size={18} aria-hidden="true" /></button>
     {/if}
-    <h1 tabindex="-1" class="title min-w-0 flex-1 truncate text-[0.9375rem] max-sm:sr-only" title={title}>{title}</h1>
+    <div class="min-w-0 flex-1 max-sm:sr-only">
+      <h1 tabindex="-1" class="title truncate text-[0.9375rem] leading-5" title={title}>{title}</h1>
+      {#if job?.paper.arxiv_id}<p class="callno truncate text-2xs leading-4 text-ink-3 max-lg:hidden">{job.paper.arxiv_id}</p>{/if}
+    </div>
     {#if pages}
-      <form class="flex items-center gap-1 max-sm:mr-auto" onsubmit={goTyped}>
+      <form class="cluster max-sm:mr-auto" onsubmit={goTyped}>
         <button type="button" class="btn btn-ghost btn-icon btn-sm max-sm:hidden" aria-label={R.previous} title={R.previous} disabled={page <= 1} onclick={() => step(-1)}><ChevronUp size={18} aria-hidden="true" /></button>
         <input bind:this={pageInput} class="page-field nums" inputmode="numeric" maxlength="5" aria-label={R.page} bind:value={typed} onfocus={(event) => event.currentTarget.select()} onblur={() => (typed = String(page))} autocomplete="off" />
-        <span class="nums text-sm whitespace-nowrap text-ink-2" data-testid="page-count">{R.pageOf(pages)}</span>
+        <span class="nums pr-1 text-sm whitespace-nowrap text-ink-2 max-sm:pr-2" data-testid="page-count">{R.pageOf(pages)}</span>
         <button type="button" class="btn btn-ghost btn-icon btn-sm max-sm:hidden" aria-label={R.next} title={R.next} disabled={page >= pages} onclick={() => step(1)}><ChevronDown size={18} aria-hidden="true" /></button>
       </form>
       <div class="flex flex-1 items-center justify-end gap-0.5 max-sm:flex-none">
-        <button type="button" class="btn btn-ghost btn-icon max-sm:hidden" aria-label={R.zoomOut} title={R.zoomOut} onclick={() => engine?.zoom(-1)}><Minus size={17} aria-hidden="true" /></button>
-        <button type="button" class="btn btn-ghost nums min-w-14 px-1! max-sm:hidden" aria-label={R.zoomLabel(Math.round(scale * 100))} title={R.fitWidth} onclick={() => engine?.fit('page-width')} data-testid="zoom">{R.zoom(Math.round(scale * 100))}</button>
-        <button type="button" class="btn btn-ghost btn-icon max-sm:hidden" aria-label={R.zoomIn} title={R.zoomIn} onclick={() => engine?.zoom(1)}><Plus size={17} aria-hidden="true" /></button>
-        <span class="mx-1 h-5 w-px bg-line-strong max-sm:hidden" aria-hidden="true"></span>
+        <div class="cluster zoom mr-1">
+          <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label={R.zoomOut} title={R.zoomOut} onclick={() => engine?.zoom(-1)}><Minus size={17} aria-hidden="true" /></button>
+          <button type="button" class="btn btn-ghost btn-sm nums min-w-13 px-1!" aria-label={R.zoomLabel(Math.round(scale * 100))} title={R.fitWidth} onclick={() => engine?.fit('page-width')} data-testid="zoom">{R.zoom(Math.round(scale * 100))}</button>
+          <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label={R.zoomIn} title={R.zoomIn} onclick={() => engine?.zoom(1)}><Plus size={17} aria-hidden="true" /></button>
+        </div>
         <button type="button" class="btn btn-ghost btn-icon" aria-label={R.lightNext(R.light[light], R.light[nextLight])} title={R.light[light]} onclick={cycleLight}>
           {#if light === 'bright'}<Sun size={18} aria-hidden="true" />{:else if light === 'dim'}<Contrast size={18} aria-hidden="true" />{:else}<Moon size={18} aria-hidden="true" />{/if}
         </button>
@@ -258,9 +262,9 @@
   <div class="relative flex min-h-0 flex-1">
     {#if outlineOpen && outline}
       <nav id="reader-outline" class="outline-panel" aria-label={R.outline}>
-        <div class="flex items-center justify-between py-2 pr-2 pl-4"><h2 class="text-sm font-semibold">{R.outline}</h2><button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label={R.closeOutline} onclick={() => { outlineOpen = false; outlineButton?.focus(); }}><X size={16} aria-hidden="true" /></button></div>
-        <ul class="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
-          {#each outline as item (item.id)}<li><button type="button" class="w-full rounded px-2 py-1 text-left text-sm leading-5 hover:bg-raised {item.level ? 'text-ink-2' : 'font-medium'}" style:padding-left="{0.5 + item.level * 0.9}rem" onclick={() => follow(item)}>{item.title}</button></li>{/each}
+        <div class="flex h-12 shrink-0 items-center justify-between border-b border-line pr-2 pl-4"><h2 class="label-caps">{R.outline}</h2><button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label={R.closeOutline} onclick={() => { outlineOpen = false; outlineButton?.focus(); }}><X size={16} aria-hidden="true" /></button></div>
+        <ul class="min-h-0 flex-1 overflow-y-auto px-2 py-2">
+          {#each outline as item (item.id)}<li><button type="button" class={['entry w-full rounded-tag py-1.5 pr-2 text-left text-sm leading-5', item.level ? 'text-ink-2' : 'font-medium text-ink']} style:padding-left="{0.625 + item.level * 0.9}rem" onclick={() => follow(item)}>{item.title}</button></li>{/each}
         </ul>
       </nav>
     {/if}
@@ -278,7 +282,7 @@
             if (query.trim()) engine?.find(query, matchCase, event.shiftKey ? 'previous' : 'next');
           }} />
           <span class="nums shrink-0 text-sm text-ink-2" role="status" data-testid="matches">{#if query.trim() && found}{found.state === 'searching' ? R.searching : R.matches(found.at, found.total)}{/if}</span>
-          <button type="button" class={['btn btn-ghost btn-icon btn-sm', matchCase && 'bg-raised! text-ink!']} aria-pressed={matchCase} aria-label={R.matchCase} title={R.matchCase} onclick={() => { matchCase = !matchCase; typedFind(); }}><CaseSensitive size={18} aria-hidden="true" /></button>
+          <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-pressed={matchCase} aria-label={R.matchCase} title={R.matchCase} onclick={() => { matchCase = !matchCase; typedFind(); }}><CaseSensitive size={18} aria-hidden="true" /></button>
           <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label={R.findPrevious} title={R.findPrevious} disabled={!found?.total} onclick={() => engine?.find(query, matchCase, 'previous')}><ChevronUp size={17} aria-hidden="true" /></button>
           <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label={R.findNext} title={R.findNext} disabled={!found?.total} onclick={() => engine?.find(query, matchCase, 'next')}><ChevronDown size={17} aria-hidden="true" /></button>
           <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label={R.findClose} title={R.findClose} onclick={closeFind}><X size={16} aria-hidden="true" /></button>
@@ -303,9 +307,10 @@
           </EmptyState>
         </div>
       {:else if !pages}
-        <div class="absolute inset-0 flex flex-col items-center justify-center gap-4" data-testid="reader-loading">
+        <div class="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center" data-testid="reader-loading">
           {#if job}<SignatureProgress paper={job.paper} value={loaded} class="h-3 w-56" />{:else}<Spinner size={22} />{/if}
           <p class="nums text-ink-2" role="status">{R.loading}</p>
+          {#if job}<p class="title line-clamp-2 max-w-md text-lg text-balance text-ink">{title}</p>{/if}
         </div>
       {/if}
     </div>
@@ -319,7 +324,7 @@
     z-index: 35;
     display: flex;
     flex-direction: column;
-    background: #08090a;
+    background: var(--sunk);
     color: var(--ink);
   }
   .bar {
@@ -331,12 +336,36 @@
     padding: 0 0.5rem;
     background: var(--bg);
   }
+  /* Controls that belong together sit in one frame: the pages, the zoom. */
+  .cluster {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.125rem;
+    border: 1px solid var(--line);
+    border-radius: calc(var(--radius-ctl) + 0.125rem);
+    background: var(--surface);
+  }
+  /* A phone zooms with two fingers. */
+  @media (width < 40rem) {
+    .zoom {
+      display: none;
+    }
+  }
+  /* A panel or the find bar is open. */
+  .bar .btn[aria-expanded='true'] {
+    background: var(--raised);
+    color: var(--ink);
+  }
+  .entry:hover {
+    background: var(--raised);
+  }
   .page-field {
     width: 3.25rem;
     height: 2rem;
     border: 1px solid var(--control);
     border-radius: var(--radius-ctl);
-    background: var(--surface);
+    background: var(--sunk);
     font-size: 1rem;
     text-align: center;
   }
@@ -364,7 +393,7 @@
     box-shadow: var(--shadow-pop);
   }
   .find:has(input:focus-visible) {
-    border-color: var(--sun-strong);
+    border-color: var(--focus);
   }
   .outline-panel {
     display: flex;

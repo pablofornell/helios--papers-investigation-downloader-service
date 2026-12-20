@@ -125,7 +125,7 @@
 
 <Dialog labelledby="palette-title" class="palette" {onclose}>
   <h2 id="palette-title" class="sr-only">{S.palette.title}</h2>
-  <div class="flex items-center gap-3 border-b border-line px-4">
+  <div class="flex items-center gap-3 border-b border-line px-4 sm:px-5">
     <Search size={19} class="shrink-0 text-ink-3" aria-hidden="true" />
     <!-- svelte-ignore a11y_autofocus -->
     <input
@@ -134,7 +134,7 @@
       {onpaste}
       autofocus
       type="text"
-      class="h-14 w-full min-w-0 bg-transparent text-lg outline-none"
+      class="h-15 w-full min-w-0 bg-transparent text-base outline-none sm:text-lg"
       placeholder={S.palette.placeholder}
       aria-label={S.palette.title}
       role="combobox"
@@ -147,11 +147,11 @@
       spellcheck="false"
     />
   </div>
-  <div bind:this={list} id="palette-list" role="listbox" aria-label={S.palette.title} class="max-h-[min(24rem,55dvh)] overflow-y-auto p-2">
+  <div bind:this={list} id="palette-list" role="listbox" aria-label={S.palette.title} class="max-h-[min(26rem,55dvh)] overflow-y-auto p-2">
     {#each commands as command, i (command.id)}
       {@const Icon = command.icon}
       {#if i === 0 || commands[i - 1]?.group !== command.group}
-        <div class="eyebrow px-3 pt-2 pb-1" role="presentation">{command.group}</div>
+        <div class={['label-caps px-3 pb-1.5', i === 0 ? 'pt-1.5' : 'pt-3.5']} role="presentation">{command.group}</div>
       {/if}
       <!-- The input keeps the focus; arrow keys and Enter work there. -->
       <!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -160,19 +160,21 @@
         role="option"
         tabindex="-1"
         aria-selected={i === index}
-        class={['flex min-h-10 cursor-pointer items-center gap-3 rounded-ctl px-3 py-1.5', i === index && 'bg-raised']}
+        class={['option flex min-h-11 cursor-pointer items-center gap-3 rounded-ctl px-2 py-1', i === index && 'active']}
         onpointermove={() => (index = i)}
         onclick={() => choose(command)}
       >
-        <Icon size={17} class={i === index ? 'shrink-0 text-ink' : 'shrink-0 text-ink-3'} aria-hidden="true" />
+        <span class="icon" aria-hidden="true"><Icon size={16} /></span>
         <span class={['min-w-0 flex-1 truncate', command.group === groups.library && 'font-serif font-semibold']}>{command.label}</span>
-        {#if command.note}<span class="nums shrink-0 text-sm text-ink-3">{command.note}</span>{/if}
+        {#if command.note}<span class="nums shrink-0 text-sm text-ink-3 max-sm:hidden">{command.note}</span>{/if}
+        <!-- Drawn by CSS, so the hint is not part of the text of the option. -->
+        <span class={['kbd hint shrink-0 max-sm:hidden', i !== index && 'invisible']} data-key={S.palette.keys.enter} aria-hidden="true"></span>
       </div>
     {:else}
       <p class="px-3 py-6 text-center text-ink-2">{S.palette.empty}</p>
     {/each}
   </div>
-  <div class="hidden gap-4 border-t border-line px-4 py-2 text-xs text-ink-3 sm:flex" aria-hidden="true">
+  <div class="hidden gap-5 border-t border-line bg-sunk px-5 py-2.5 text-xs text-ink-3 sm:flex" aria-hidden="true">
     <span><kbd class="kbd">{S.palette.keys.up}</kbd> <kbd class="kbd">{S.palette.keys.down}</kbd> {S.palette.hintMove}</span>
     <span><kbd class="kbd">{S.palette.keys.enter}</kbd> {S.palette.hintSelect}</span>
     <span><kbd class="kbd">{S.palette.keys.escape}</kbd> {S.palette.hintClose}</span>
@@ -185,5 +187,34 @@
     margin-top: min(6rem, 8dvh);
     width: min(38rem, calc(100vw - 1.5rem));
     overflow: hidden;
+  }
+  .icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-ctl);
+    background: var(--sunk);
+    color: var(--ink-3);
+  }
+  /* The chosen line: raised, with the stamp at its edge, like the current page in the rail. */
+  .option.active {
+    background: var(--raised);
+    box-shadow: inset 2px 0 0 var(--stamp);
+  }
+  .option.active .icon {
+    border-color: var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .hint::after {
+    content: attr(data-key);
+  }
+  @media (forced-colors: active) {
+    .option.active {
+      outline: 2px solid Highlight;
+    }
   }
 </style>
